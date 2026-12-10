@@ -1,1 +1,167 @@
 @import "tailwindcss";
+
+@theme {
+  /* 
+   * LIDER TECHNOLOGIES - PREMIUM DARK MODE THEME
+   * Built for high-end, architectural software presentation.
+   */
+
+  /* Backgrounds */
+  --color-brand-bg: #050505; /* Absolute black, like Apple Pro */
+  --color-brand-surface: #0A0A0A; /* Slightly lifted dark for sections */
+  --color-brand-card: #111111; /* Bento box card background */
+  --color-brand-card-hover: #161616; /* Card hover state */
+
+  /* Typography */
+  --color-brand-white: #FFFFFF;
+  --color-brand-text: #A1A1AA; /* Premium muted gray for body copy */
+  --color-brand-muted: #52525B; /* Deep gray for labels/eyebrows */
+
+  /* 
+   * LIDER BRAND ACCENTS (From Logo)
+   * Used sparingly for buttons, borders, and interactive states.
+   */
+  --color-brand-cyan: #1092bf; /* The bright signal blue */
+  --color-brand-blue: #176d8c; /* The deep architectural blue */
+  --color-brand-navy: #002d33; /* The dark foundation blue */
+
+  /* Borders (Hairline, precision-engineered) */
+  --color-brand-border: #222222;
+  --color-brand-border-light: #1A1A1A;
+
+  /* Shadows (Deep, cinematic) */
+  --shadow-brand-glow: 0 0 40px -10px rgba(16, 146, 191, 0.15);
+  --shadow-brand-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-brand-bg);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--color-brand-bg);
+    color: var(--color-brand-white);
+    /* We use Inter for that premium Apple-like feel */
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  img, picture, svg, video {
+    display: block;
+    max-width: 100%;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* 
+ * TYPOGRAPHY SYSTEM
+ * Extreme scale, tight tracking, high contrast.
+ */
+:root {
+  --type-hero: clamp(3rem, 6vw, 6rem); /* Massive, physical statement */
+  --type-section: clamp(2rem, 4vw, 3.5rem);
+  --type-card: 1.25rem;
+  --type-body: 1rem;
+  --type-label: 0.75rem;
+}
+
+h1, .hero-heading {
+  font-size: var(--type-hero);
+  font-weight: 600;
+  line-height: 0.95; /* Extremely tight for luxury feel */
+  letter-spacing: -0.04em;
+  color: var(--color-brand-white);
+}
+
+h2, .section-heading {
+  font-size: var(--type-section);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--color-brand-white);
+}
+
+.card-heading {
+  font-size: var(--type-card);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-brand-white);
+}
+
+.body-copy {
+  font-size: var(--type-body);
+  line-height: 1.6;
+  color: var(--color-brand-text);
+  font-weight: 400;
+}
+
+/* The small technical labels used by top tech companies */
+.eyebrow {
+  font-size: var(--type-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-brand-cyan);
+}
+
+/* 
+ * GLOBAL UTILITIES
+ */
+.premium-card {
+  background-color: var(--color-brand-card);
+  border: 1px solid var(--color-brand-border);
+  border-radius: 1.5rem; /* Large, smooth corners */
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.premium-card:hover {
+  background-color: var(--color-brand-card-hover);
+  border-color: var(--color-brand-border-light);
+  box-shadow: var(--shadow-brand-card);
+}
+
+/* Subtle glowing effect for key elements */
+.cyan-glow {
+  box-shadow: var(--shadow-brand-glow);
+}
+
+/* 
+ * CUSTOM SCROLLBAR (Optional, but adds to the premium feel)
+ */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-brand-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-brand-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-muted);
+}

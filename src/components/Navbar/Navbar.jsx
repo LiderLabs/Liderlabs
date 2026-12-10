@@ -1,499 +1,177 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Link,
-  NavLink,
-  useLocation,
-} from "react-router";
-
-import logo from "../../assets/logos/LIDER-NAVBAR.png";
+import { Link, NavLink } from "react-router";
+import { useExperience } from "../../context/ExperienceContext";
 
 const navLinks = [
-  {
-    name: "About",
-    path: "/about",
-  },
-  {
-    name: "Services",
-    path: "/services",
-  },
-  {
-    name: "Clients",
-    path: "/clients",
-  },
+  { name: "Home", path: "/", desc: "Interactive Experience" },
+  { name: "Clients", path: "/clients", desc: "Proven Systems & Partners" },
+  { name: "Services", path: "/services", desc: "Enterprise Disciplines" },
+  { name: "About", path: "/about", desc: "Philosophy & Engineering" },
+  { name: "Contact", path: "/contact", desc: "Start a Project" },
 ];
 
-const desktopNavClass = ({ isActive }) =>
-  [
-    "inline-flex min-h-10 items-center justify-center",
-    "rounded-full px-4 py-2",
-    "text-[14px] font-medium",
-    "transition-colors duration-200",
-    "motion-reduce:transition-none",
-    "focus-visible:outline-none",
-    "focus-visible:ring-2",
-    "focus-visible:ring-brand-primary",
-    "focus-visible:ring-offset-2",
-    isActive
-      ? "bg-brand-primary-light text-brand-primary"
-      : [
-          "text-brand-text",
-          "hover:bg-brand-surface",
-          "hover:text-brand-primary",
-        ].join(" "),
-  ].join(" ");
-
-const mobileNavClass = ({ isActive }) =>
-  [
-    "flex min-h-11 items-center",
-    "rounded-xl px-4 py-3",
-    "text-[14px] font-medium",
-    "transition-colors duration-200",
-    "motion-reduce:transition-none",
-    "focus-visible:outline-none",
-    "focus-visible:ring-2",
-    "focus-visible:ring-brand-primary",
-    "focus-visible:ring-inset",
-    isActive
-      ? "bg-brand-primary-light text-brand-primary"
-      : [
-          "text-brand-text",
-          "hover:bg-brand-surface",
-          "hover:text-brand-primary",
-        ].join(" "),
-  ].join(" ");
-
-function Navbar() {
-  const menuButtonRef = useRef(null);
-
-  const [isMenuOpen, setIsMenuOpen] =
-    useState(false);
-
-  const [isScrolled, setIsScrolled] =
-    useState(false);
-
-  const { pathname } = useLocation();
-
-  /*
-   * Glass navbar state.
-   */
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 12);
-    };
-
-    handleScroll();
-
-    window.addEventListener(
-      "scroll",
-      handleScroll,
-      {
-        passive: true,
-      },
-    );
-
-    return () => {
-      window.removeEventListener(
-        "scroll",
-        handleScroll,
-      );
-    };
-  }, []);
-
-  /*
-   * Close mobile navigation after routing.
-   */
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [pathname]);
-
-  /*
-   * Escape closes the mobile menu and
-   * returns focus to its trigger.
-   */
-  useEffect(() => {
-    if (!isMenuOpen) return;
-
-    const handleKeyDown = (event) => {
-      if (event.key !== "Escape") return;
-
-      setIsMenuOpen(false);
-
-      requestAnimationFrame(() => {
-        menuButtonRef.current?.focus();
-      });
-    };
-
-    window.addEventListener(
-      "keydown",
-      handleKeyDown,
-    );
-
-    return () => {
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown,
-      );
-    };
-  }, [isMenuOpen]);
-
-  /*
-   * Prevent a mobile-open state from surviving
-   * when the layout moves into desktop mode.
-   */
-  useEffect(() => {
-    const desktopQuery = window.matchMedia(
-      "(min-width: 768px)",
-    );
-
-    const handleBreakpointChange = (event) => {
-      if (event.matches) {
-        setIsMenuOpen(false);
-      }
-    };
-
-    desktopQuery.addEventListener(
-      "change",
-      handleBreakpointChange,
-    );
-
-    return () => {
-      desktopQuery.removeEventListener(
-        "change",
-        handleBreakpointChange,
-      );
-    };
-  }, []);
-
+function LiderOfficialLogo({ isDaylight }) {
   return (
-    <header
-      className={[
-        "sticky top-0 z-50 w-full",
-        [
-          "transition-[background-color,border-color,box-shadow,backdrop-filter]",
-          "duration-300",
-          "ease-out",
-          "motion-reduce:transition-none",
-        ].join(" "),
-        isScrolled
-          ? [
-              "border-b",
-              "border-brand-border-light/80",
-              "bg-white/80",
-              "shadow-[0_8px_30px_rgba(15,35,55,0.08)]",
-              "backdrop-blur-xl",
-            ].join(" ")
-          : [
-              "border-b",
-              "border-transparent",
-              "bg-white",
-            ].join(" "),
-      ].join(" ")}
-    >
-      <nav
-        aria-label="Main navigation"
-        className="
-          relative
-          mx-auto
-          flex
-          h-[78px]
-          max-w-[1360px]
-          items-center
-          justify-between
-          px-4
-          sm:px-6
-          md:px-8
-          lg:px-10
-        "
+    <div className="flex items-center gap-2.5 sm:gap-3">
+      <svg
+        viewBox="0 0 92 76"
+        fill="none"
+        aria-hidden="true"
+        className="h-8 w-auto shrink-0 sm:h-9"
       >
-        {/* Logo */}
+        {/* Top Row */}
+        <rect x="2" y="6" width="15" height="15" fill="#BCE3F4" />
+        <rect x="26" y="0" width="15" height="15" fill="#39ACE0" />
+        <rect x="48" y="5" width="15" height="15" fill="#196482" />
+        <rect x="68" y="0" width="22" height="22" fill="#113F54" />
 
-        <Link
-          to="/"
-          aria-label="Lider Technologies home"
-          className="
-            relative
-            z-10
-            flex
-            shrink-0
-            items-center
-            rounded-sm
-            focus-visible:outline-none
-            focus-visible:ring-2
-            focus-visible:ring-brand-primary
-            focus-visible:ring-offset-2
-          "
-        >
-          <img
-            src={logo}
-            alt="Lider Technologies"
-            draggable="false"
-            className="
-              h-auto
-              w-[150px]
-              select-none
-              object-contain
-              sm:w-[165px]
-              md:w-[175px]
-              lg:w-[185px]
-            "
-          />
-        </Link>
+        {/* Middle Row */}
+        <rect x="11" y="28" width="16" height="16" fill="#16617D" />
+        <rect x="42" y="26" width="22" height="22" fill="#104B66" />
+        <rect x="68" y="26" width="22" height="22" fill="#0B3448" />
 
-        {/* Desktop navigation */}
+        {/* Bottom Row */}
+        <rect x="16" y="52" width="22" height="22" fill="#124F6C" />
+        <rect x="42" y="52" width="22" height="22" fill="#0C394F" />
+        <rect
+          x="68"
+          y="52"
+          width="22"
+          height="22"
+          fill="#05070B"
+          stroke="#38BDF8"
+          strokeOpacity={isDaylight ? "0" : "0.28"}
+          strokeWidth="1"
+        />
+      </svg>
 
-        <div
-          className="
-            absolute
-            left-1/2
-            hidden
-            -translate-x-1/2
-            items-center
-            gap-2
-            md:flex
-          "
-        >
-          {navLinks.map((link) => (
-            <NavLink
-              key={link.name}
-              to={link.path}
-              className={desktopNavClass}
-            >
-              {link.name}
-            </NavLink>
-          ))}
-        </div>
-
-        {/* Desktop Work With Us */}
-
-        <div className="hidden md:block">
-          <Link
-            to="/contact"
-            className="
-              group
-              inline-flex
-              min-h-10
-              items-center
-              justify-center
-              rounded-full
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-brand-primary
-              focus-visible:ring-offset-2
-            "
+      <div className="flex flex-col leading-none transition-colors duration-500">
+        <div className="flex items-end gap-0.5">
+          <span
+            className={[
+              "text-[20px] font-black tracking-[-0.02em] transition-colors duration-500 sm:text-[23px]",
+              isDaylight ? "text-[#0d162b]" : "text-white",
+            ].join(" ")}
           >
-            <span
-              className="
-                inline-flex
-                min-h-10
-                items-center
-                justify-center
-                rounded-full
-                bg-brand-primary
-                px-6
-                py-2.5
-                text-[13px]
-                font-semibold
-                text-white
-                shadow-brand-button
-                transition-[transform,background-color,box-shadow]
-                duration-200
-                ease-out
-                group-hover:-translate-y-0.5
-                group-hover:bg-brand-primary-dark
-                group-hover:shadow-[0_8px_20px_rgba(23,109,140,0.24)]
-                motion-reduce:transform-none
-                motion-reduce:transition-none
-              "
-            >
-              Work with us
-            </span>
-          </Link>
+            LIDER
+          </span>
+          <span
+            className={[
+              "mb-[2px] text-[7px] font-semibold transition-colors duration-500",
+              isDaylight ? "text-[#334155]" : "text-white/60",
+            ].join(" ")}
+          >
+            ®
+          </span>
         </div>
-
-        {/* Mobile menu trigger */}
-
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={() => {
-            setIsMenuOpen(
-              (current) => !current,
-            );
-          }}
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-navigation"
-          aria-label={
-            isMenuOpen
-              ? "Close navigation menu"
-              : "Open navigation menu"
-          }
-          className="
-            flex
-            size-11
-            items-center
-            justify-center
-            rounded-lg
-            border
-            border-brand-border-light
-            bg-white
-            text-brand-ink
-            transition-[background-color,border-color,color]
-            duration-200
-            motion-reduce:transition-none
-            hover:border-brand-primary/15
-            hover:bg-brand-surface
-            hover:text-brand-primary
-            focus-visible:outline-none
-            focus-visible:ring-2
-            focus-visible:ring-brand-primary
-            focus-visible:ring-offset-2
-            md:hidden
-          "
-        >
-          {isMenuOpen ? (
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="size-5"
-              aria-hidden="true"
-            >
-              <path
-                d="m6 6 12 12M18 6 6 18"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          ) : (
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="size-5"
-              aria-hidden="true"
-            >
-              <path
-                d="M5 7h14M5 12h14M5 17h14"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          )}
-        </button>
-      </nav>
-
-      {/* Mobile navigation */}
-
-      <div
-        id="mobile-navigation"
-        aria-hidden={!isMenuOpen}
-        className={[
-          "overflow-hidden md:hidden",
-          [
-            "transition-[max-height,opacity,border-color]",
-            "duration-300",
-            "ease-out",
-            "motion-reduce:transition-none",
-          ].join(" "),
-          isMenuOpen
-            ? [
-                "max-h-105",
-                "border-t",
-                "border-brand-border-light",
-                "opacity-100",
-              ].join(" ")
-            : [
-                "pointer-events-none",
-                "max-h-0",
-                "border-t",
-                "border-transparent",
-                "opacity-0",
-              ].join(" "),
-        ].join(" ")}
-      >
-        <div
+        <span
           className={[
-            "px-4 pb-6 pt-4 sm:px-6",
-            isScrolled
-              ? "bg-white/90 backdrop-blur-xl"
-              : "bg-white",
+            "mt-0.5 text-[7px] font-medium tracking-[0.23em] transition-colors duration-500 sm:text-[7.5px]",
+            isDaylight ? "text-[#334155]" : "text-white/75",
           ].join(" ")}
         >
-          <div className="flex flex-col gap-2">
-            <NavLink
-              to="/"
-              end
-              tabIndex={
-                isMenuOpen ? undefined : -1
-              }
-              className={mobileNavClass}
-            >
-              Home
-            </NavLink>
+          TECHNOLOGIES, LTD.
+        </span>
+      </div>
+    </div>
+  );
+}
 
-            {navLinks.map((link) => (
+export default function Navbar() {
+  const { isMenuOpen, setIsMenuOpen, pathname, activeRealmIndex } = useExperience();
+  const isDaylight = pathname === "/" && activeRealmIndex === 1;
+
+  return (
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[80] px-4 pt-4 sm:px-8 sm:pt-7">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
+          {/* Left: Official Logo embedded directly on the page (no container) */}
+          <div className="pointer-events-auto">
+            <Link
+              to="/"
+              onClick={() => setIsMenuOpen(false)}
+              className="inline-flex items-center transition-opacity duration-300 hover:opacity-85"
+            >
+              <LiderOfficialLogo isDaylight={isDaylight} />
+            </Link>
+          </div>
+
+          {/* Center: Desktop Nav Links */}
+          <nav className="pointer-events-auto hidden items-center gap-8 rounded-full border border-white/10 bg-[#050811]/75 px-7 py-2.5 backdrop-blur-md md:flex">
+            {[
+              { name: "Clients", path: "/clients" },
+              { name: "Services", path: "/services" },
+              { name: "About", path: "/about" },
+            ].map((link) => (
               <NavLink
-                key={link.name}
+                key={link.path}
                 to={link.path}
-                tabIndex={
-                  isMenuOpen ? undefined : -1
+                className={({ isActive }) =>
+                  [
+                    "text-[13px] font-medium tracking-wide transition-colors duration-300",
+                    isActive ? "text-[#38bdf8]" : "text-white/80 hover:text-white",
+                  ].join(" ")
                 }
-                className={mobileNavClass}
               >
                 {link.name}
               </NavLink>
             ))}
+          </nav>
 
-           <Link
-  to="/contact"
-  tabIndex={isMenuOpen ? undefined : -1}
-  className="
-    group
-    mt-3
-    inline-flex
-    min-h-11
-    items-center
-    justify-center
-    rounded-full
-    focus-visible:outline-none
-    focus-visible:ring-2
-    focus-visible:ring-brand-primary
-    focus-visible:ring-offset-2
-  "
->
-  <span
-    className="
-      inline-flex
-      min-h-11
-      w-full
-      items-center
-      justify-center
-      rounded-full
-      bg-brand-primary
-      px-5
-      py-3
-      text-[13px]
-      font-semibold
-      text-white
-      shadow-brand-button
-      transition-[transform,background-color,box-shadow]
-      duration-200
-      ease-out
-      group-hover:-translate-y-0.5
-      group-hover:bg-brand-primary-dark
-      group-hover:shadow-[0_8px_20px_rgba(23,109,140,0.24)]
-      motion-reduce:transform-none
-      motion-reduce:transition-none
-    "
-  >
-    Work with us
-  </span>
-          </Link>
+          {/* Right: Start Project + Mobile Typographic Menu */}
+          <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/contact/sales"
+              className={[
+                "hidden h-10 items-center justify-center rounded-full px-5 text-[12px] font-semibold transition-all duration-300 hover:scale-105 sm:inline-flex",
+                isDaylight
+                  ? "bg-[#0d162b] text-white shadow-[0_8px_24px_rgba(13,22,43,0.18)]"
+                  : "bg-white text-[#050811]",
+              ].join(" ")}
+            >
+              Start a Project
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="inline-flex h-10 items-center justify-center rounded-full border border-white/15 bg-[#050811]/75 px-4 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:border-white/30 md:hidden"
+            >
+              {isMenuOpen ? "Close" : "Menu"}
+            </button>
           </div>
         </div>
+      </header>
+
+      {/* Mobile Fullscreen Navigation Overlay */}
+      <div
+        className={[
+          "fixed inset-0 z-[75] flex flex-col justify-between bg-[#050811]/95 px-6 pb-10 pt-28 backdrop-blur-2xl transition-all duration-500 sm:px-12 md:hidden",
+          isMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        ].join(" ")}
+      >
+        <div className="mx-auto grid w-full max-w-[600px] gap-1">
+          {navLinks.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={() => setIsMenuOpen(false)}
+              className="group flex items-baseline justify-between border-b border-white/10 py-5 transition-colors hover:border-[#1092bf]/60"
+            >
+              <span className="text-3xl font-semibold tracking-tight text-white transition-transform duration-300 group-hover:translate-x-2">
+                {item.name}
+              </span>
+              <span className="text-xs text-white/45 transition-colors group-hover:text-[#38bdf8]">
+                {item.desc}
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mx-auto flex w-full max-w-[600px] flex-wrap items-center justify-between gap-4 text-xs text-white/50">
+          <span>hello@liderlabs.com · +233 55 288 7039</span>
+          <span>Lider Technologies Ltd</span>
+        </div>
       </div>
-    </header>
+    </>
   );
 }
-
-export default Navbar;
