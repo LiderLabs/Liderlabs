@@ -1,0 +1,177 @@
+import { Link, NavLink } from "react-router";
+import { useExperience } from "../../context/ExperienceContext";
+
+const navLinks = [
+  { name: "Home", path: "/", desc: "Interactive Experience" },
+  { name: "Clients", path: "/clients", desc: "Proven Systems & Partners" },
+  { name: "Services", path: "/services", desc: "Enterprise Disciplines" },
+  { name: "About", path: "/about", desc: "Philosophy & Engineering" },
+  { name: "Contact", path: "/contact", desc: "Start a Project" },
+];
+
+function LiderOfficialLogo({ isDaylight }) {
+  return (
+    <div className="flex items-center gap-2.5 sm:gap-3">
+      <svg
+        viewBox="0 0 92 76"
+        fill="none"
+        aria-hidden="true"
+        className="h-8 w-auto shrink-0 sm:h-9"
+      >
+        {/* Top Row */}
+        <rect x="2" y="6" width="15" height="15" fill="#BCE3F4" />
+        <rect x="26" y="0" width="15" height="15" fill="#39ACE0" />
+        <rect x="48" y="5" width="15" height="15" fill="#196482" />
+        <rect x="68" y="0" width="22" height="22" fill="#113F54" />
+
+        {/* Middle Row */}
+        <rect x="11" y="28" width="16" height="16" fill="#16617D" />
+        <rect x="42" y="26" width="22" height="22" fill="#104B66" />
+        <rect x="68" y="26" width="22" height="22" fill="#0B3448" />
+
+        {/* Bottom Row */}
+        <rect x="16" y="52" width="22" height="22" fill="#124F6C" />
+        <rect x="42" y="52" width="22" height="22" fill="#0C394F" />
+        <rect
+          x="68"
+          y="52"
+          width="22"
+          height="22"
+          fill="#05070B"
+          stroke="#38BDF8"
+          strokeOpacity={isDaylight ? "0" : "0.28"}
+          strokeWidth="1"
+        />
+      </svg>
+
+      <div className="flex flex-col leading-none transition-colors duration-500">
+        <div className="flex items-end gap-0.5">
+          <span
+            className={[
+              "text-[20px] font-black tracking-[-0.02em] transition-colors duration-500 sm:text-[23px]",
+              isDaylight ? "text-[#0d162b]" : "text-white",
+            ].join(" ")}
+          >
+            LIDER
+          </span>
+          <span
+            className={[
+              "mb-[2px] text-[7px] font-semibold transition-colors duration-500",
+              isDaylight ? "text-[#334155]" : "text-white/60",
+            ].join(" ")}
+          >
+            ®
+          </span>
+        </div>
+        <span
+          className={[
+            "mt-0.5 text-[7px] font-medium tracking-[0.23em] transition-colors duration-500 sm:text-[7.5px]",
+            isDaylight ? "text-[#334155]" : "text-white/75",
+          ].join(" ")}
+        >
+          TECHNOLOGIES, LTD.
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export default function Navbar() {
+  const { isMenuOpen, setIsMenuOpen, pathname, activeRealmIndex } = useExperience();
+  const isDaylight = pathname === "/" && activeRealmIndex === 1;
+
+  return (
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[80] px-4 pt-4 sm:px-8 sm:pt-7">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
+          {/* Left: Official Logo embedded directly on the page (no container) */}
+          <div className="pointer-events-auto">
+            <Link
+              to="/"
+              onClick={() => setIsMenuOpen(false)}
+              className="inline-flex items-center transition-opacity duration-300 hover:opacity-85"
+            >
+              <LiderOfficialLogo isDaylight={isDaylight} />
+            </Link>
+          </div>
+
+          {/* Center: Desktop Nav Links */}
+          <nav className="pointer-events-auto hidden items-center gap-8 rounded-full border border-white/10 bg-[#050811]/75 px-7 py-2.5 backdrop-blur-md md:flex">
+            {[
+              { name: "Clients", path: "/clients" },
+              { name: "Services", path: "/services" },
+              { name: "About", path: "/about" },
+            ].map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={({ isActive }) =>
+                  [
+                    "text-[13px] font-medium tracking-wide transition-colors duration-300",
+                    isActive ? "text-[#38bdf8]" : "text-white/80 hover:text-white",
+                  ].join(" ")
+                }
+              >
+                {link.name}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Right: Start Project + Mobile Typographic Menu */}
+          <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/contact/sales"
+              className={[
+                "hidden h-10 items-center justify-center rounded-full px-5 text-[12px] font-semibold transition-all duration-300 hover:scale-105 sm:inline-flex",
+                isDaylight
+                  ? "bg-[#0d162b] text-white shadow-[0_8px_24px_rgba(13,22,43,0.18)]"
+                  : "bg-white text-[#050811]",
+              ].join(" ")}
+            >
+              Start a Project
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="inline-flex h-10 items-center justify-center rounded-full border border-white/15 bg-[#050811]/75 px-4 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:border-white/30 md:hidden"
+            >
+              {isMenuOpen ? "Close" : "Menu"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Fullscreen Navigation Overlay */}
+      <div
+        className={[
+          "fixed inset-0 z-[75] flex flex-col justify-between bg-[#050811]/95 px-6 pb-10 pt-28 backdrop-blur-2xl transition-all duration-500 sm:px-12 md:hidden",
+          isMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        ].join(" ")}
+      >
+        <div className="mx-auto grid w-full max-w-[600px] gap-1">
+          {navLinks.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={() => setIsMenuOpen(false)}
+              className="group flex items-baseline justify-between border-b border-white/10 py-5 transition-colors hover:border-[#1092bf]/60"
+            >
+              <span className="text-3xl font-semibold tracking-tight text-white transition-transform duration-300 group-hover:translate-x-2">
+                {item.name}
+              </span>
+              <span className="text-xs text-white/45 transition-colors group-hover:text-[#38bdf8]">
+                {item.desc}
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mx-auto flex w-full max-w-[600px] flex-wrap items-center justify-between gap-4 text-xs text-white/50">
+          <span>hello@liderlabs.com · +233 55 288 7039</span>
+          <span>Lider Technologies Ltd</span>
+        </div>
+      </div>
+    </>
+  );
+}
