@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { gsap, useGSAP } from "../../lib/gsap";
 import { useExperience } from "../../context/ExperienceContext";
@@ -16,7 +16,6 @@ import {
   TEAM,
   TESTIMONIALS,
 } from "../../data/liderData";
-import FoldingShowcase from "./FoldingShowcase";
 import MoonRealmDome from "./MoonRealmDome";
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -34,11 +33,21 @@ export default function Home() {
   const heroActionsRef = useRef(null);
   const statementSectionRef = useRef(null);
   const showcaseRootRef = useRef(null);
-  const liquidRef = useRef({ v: 0 });
+  const mosaicSectionRef = useRef(null);
+
   const { setActiveRealmIndex, setActiveWorkIndex, isEntered } = useExperience();
 
-  const [glStatus, setGlStatus] = useState("init");
-  const glReady = glStatus === "ready";
+  const displaySystems = useMemo(
+    () =>
+      PROVEN_SYSTEMS.filter(
+        (project) =>
+          !`${project.id || ""} ${project.name || ""}`.toLowerCase().includes("styleo")
+      ),
+    []
+  );
+
+  const [mosaicFocused, setMosaicFocused] = useState(false);
+  const [activeProductIdx, setActiveProductIdx] = useState(null);
 
   const [introRevealed, setIntroRevealed] = useState(
     () =>
@@ -104,21 +113,102 @@ export default function Home() {
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  // Unified Unseen-style 3D scroll choreography across all curated page sections
-  // (plus DOM fallback for Proven Systems when WebGL FoldingShowcase isn't active)
+  // Scroll Choreography:
+  // 1) Staggered Mosaic -> Horizontal Expanding Accordion for Proven Systems
+  // 2) Reversible 3D scroll cards for Services, Culture, Partners & Contact
   useGSAP(
     () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setMosaicFocused(true);
+        return;
+      }
 
-      const targets = [
-        ...(glReady ? [] : gsap.utils.toArray("[data-showcase-item]")),
-        ...gsap.utils.toArray("[data-scroll-card]"),
-      ];
+      const mm = gsap.matchMedia();
 
+      mm.add("(min-width: 768px)", () => {
+        if (!mosaicSectionRef.current) return;
+
+        const mosaicTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: mosaicSectionRef.current,
+            start: "top 16%",
+            end: "bottom 94%",
+            scrub: 0.75,
+            onUpdate: (self) => {
+              const p = self.progress;
+              setMosaicFocused((prev) => {
+                const next = p >= 0.42;
+                return prev === next ? prev : next;
+              });
+              if (p < 0.25) {
+                setActiveProductIdx((prev) => (prev === null ? prev : null));
+              }
+            },
+          },
+        });
+
+        mosaicTl
+          .fromTo(
+            "[data-mosaic-core]",
+            { scale: 0.62, y: 0 },
+            { scale: 1, y: 0, ease: "power2.inOut", duration: 0.68 },
+            0
+          )
+          .to(
+            "[data-mosaic-top]",
+            {
+              y: -115,
+              scale: 0.76,
+              autoAlpha: 0,
+              stagger: 0.03,
+              ease: "power2.in",
+              duration: 0.52,
+            },
+            0
+          )
+          .to(
+            "[data-mosaic-bottom]",
+            {
+              y: 115,
+              scale: 0.76,
+              autoAlpha: 0,
+              stagger: 0.03,
+              ease: "power2.in",
+              duration: 0.52,
+            },
+            0
+          )
+          .to(
+            "[data-mosaic-left]",
+            {
+              x: -160,
+              scale: 0.74,
+              autoAlpha: 0,
+              stagger: 0.04,
+              ease: "power2.in",
+              duration: 0.52,
+            },
+            0
+          )
+          .to(
+            "[data-mosaic-right]",
+            {
+              x: 160,
+              scale: 0.74,
+              autoAlpha: 0,
+              stagger: 0.04,
+              ease: "power2.in",
+              duration: 0.52,
+            },
+            0
+          )
+          .to({}, { duration: 0.32 });
+      });
+
+      const targets = gsap.utils.toArray("[data-scroll-card]");
       targets.forEach((item, idx) => {
         const alt = idx % 2 === 0 ? -1 : 1;
-        const isLarge =
-          item.hasAttribute("data-showcase-item") || item.hasAttribute("data-scroll-large");
+        const isLarge = item.hasAttribute("data-scroll-large");
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -167,7 +257,7 @@ export default function Home() {
             duration: 0.36,
           });
 
-        const media = item.querySelector("[data-gl-media], [data-scroll-media]");
+        const media = item.querySelector("[data-scroll-media]");
         if (media) {
           gsap.fromTo(
             media,
@@ -186,8 +276,10 @@ export default function Home() {
           );
         }
       });
+
+      return () => mm.revert();
     },
-    { scope: mainRef, dependencies: [glReady], revertOnUpdate: true }
+    { scope: mainRef, revertOnUpdate: true }
   );
 
   const scrollToWorks = () => {
@@ -199,6 +291,11 @@ export default function Home() {
   const heroReveal = introRevealed
     ? "visible translate-y-0 opacity-100"
     : "invisible translate-y-3 opacity-0";
+
+  const topMosaicLogos = CLIENT_LOGOS.slice(0, 4);
+  const bottomMosaicLogos = CLIENT_LOGOS.slice(3, 7);
+  const leftWingMetrics = METRICS.slice(0, 2);
+  const rightWingMetrics = METRICS.slice(2, 4);
 
   return (
     <main ref={mainRef} className="relative">
@@ -290,124 +387,302 @@ export default function Home() {
 
         {/* Cards content starts cleanly inside the rising dome */}
         <div className="relative z-10 -mt-[70dvh] px-4 pb-32 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[1160px]">
+          <div className="mx-auto max-w-[1200px]">
             {/* ================================================================
-                1. CLIENTS / PROVEN SYSTEMS (WebGL FoldingShowcase)
+                1. CLIENTS / PROVEN SYSTEMS (Mosaic Collapse -> Hover Expanding Accordion)
                 ================================================================ */}
-            <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-10 lg:flex-row lg:items-end">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7dd3fc]">
-                  Systems / Proven Works
-                </p>
-                <h2 className="mt-3 max-w-[740px] text-[clamp(2.1rem,4.6vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white">
-                  Real products built for everyday scale.
-                </h2>
-              </div>
-              <p className="max-w-[360px] text-[13px] leading-6 text-[#cbd5e1] sm:text-[14px]">
-                Scroll through each flagship system below. Click any showcase to open it on the
-                Clients page.
-              </p>
-            </div>
+            <div ref={mosaicSectionRef} className="relative md:h-[210vh]">
+              <div className="md:sticky md:top-0 md:flex md:h-[100dvh] md:flex-col md:justify-center md:pt-14">
+                <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-6 lg:flex-row lg:items-end">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7dd3fc]">
+                      Systems / Proven Works
+                    </p>
+                    <h2 className="mt-2 max-w-[740px] text-[clamp(2rem,4vw,3.3rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-white">
+                      Real products built for everyday scale.
+                    </h2>
+                  </div>
+                  <p className="max-w-[360px] text-[13px] leading-6 text-[#cbd5e1] sm:text-[14px]">
+                    {mosaicFocused
+                      ? "Hover any system to expand its live preview. Click to explore on the Clients page."
+                      : "Keep scrolling to isolate our flagship systems."}
+                  </p>
+                </div>
 
-            <div className="mt-16 space-y-24 sm:mt-20 sm:space-y-32 lg:space-y-40">
-              {PROVEN_SYSTEMS.map((project, idx) => (
-                <Link
-                  key={project.id}
-                  data-showcase-item
-                  to={`/clients#${project.id}`}
-                  onClick={() => setActiveWorkIndex(idx)}
-                  className="group block will-change-transform"
-                >
-                  <div
-                    data-gl-card
-                    className={
-                      glReady ? "opacity-0 transition-opacity duration-300" : "opacity-100"
-                    }
-                  >
-                    <div className="mb-5 flex flex-col justify-between gap-4 sm:mb-7 sm:flex-row sm:items-end">
-                      <div>
-                        <p
-                          data-gl-text
-                          data-gl-color="#7dd3fc"
-                          className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]"
-                        >
-                          {String(idx + 1).padStart(2, "0")} /{" "}
-                          {String(PROVEN_SYSTEMS.length).padStart(2, "0")} · {project.category}
+                {/* Desktop & Tablet Mosaic Collapse + Accordion */}
+                <div className="relative mt-6 hidden h-[520px] w-full items-center justify-center md:flex lg:h-[550px]">
+                  {/* Top Mosaic Row */}
+                  <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-3">
+                    {topMosaicLogos.map((client, i) => (
+                      <div
+                        key={client.name}
+                        data-mosaic-top
+                        className={[
+                          "flex h-[108px] w-[170px] items-center justify-center rounded-2xl border border-white/12 bg-[#0a1622]/78 px-5 will-change-transform lg:w-[205px]",
+                          i % 2 === 1 ? "translate-y-3" : "",
+                        ].join(" ")}
+                      >
+                        <img
+                          src={client.logo}
+                          alt={client.name}
+                          loading="lazy"
+                          className="max-h-7 w-auto object-contain opacity-65 brightness-0 invert"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Left Outer Wing */}
+                  <div className="pointer-events-none absolute left-0 top-1/2 hidden w-[15%] max-w-[190px] -translate-y-1/2 flex-col gap-3 lg:flex">
+                    {leftWingMetrics.map((m) => (
+                      <div
+                        key={m.label}
+                        data-mosaic-left
+                        className="flex h-[120px] flex-col justify-center rounded-2xl border border-white/12 bg-[#0a1622]/78 px-4 text-center will-change-transform"
+                      >
+                        <p className="text-xl font-semibold text-white/80">{m.value}</p>
+                        <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/50">
+                          {m.label}
                         </p>
-                        <h3
-                          data-gl-text
-                          data-gl-color="#ffffff"
-                          className="mt-2 text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-none tracking-[-0.03em] text-white transition-colors duration-300 group-hover:text-[#7dd3fc]"
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Right Outer Wing */}
+                  <div className="pointer-events-none absolute right-0 top-1/2 hidden w-[15%] max-w-[190px] -translate-y-1/2 flex-col gap-3 lg:flex">
+                    {rightWingMetrics.map((m) => (
+                      <div
+                        key={m.label}
+                        data-mosaic-right
+                        className="flex h-[120px] flex-col justify-center rounded-2xl border border-white/12 bg-[#0a1622]/78 px-4 text-center will-change-transform"
+                      >
+                        <p className="text-xl font-semibold text-white/80">{m.value}</p>
+                        <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/50">
+                          {m.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Bottom Mosaic Row */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-3">
+                    {bottomMosaicLogos.map((client, i) => (
+                      <div
+                        key={client.name}
+                        data-mosaic-bottom
+                        className={[
+                          "flex h-[108px] w-[170px] items-center justify-center rounded-2xl border border-white/12 bg-[#0a1622]/78 px-5 will-change-transform lg:w-[205px]",
+                          i % 2 === 0 ? "-translate-y-3" : "",
+                        ].join(" ")}
+                      >
+                        <img
+                          src={client.logo}
+                          alt={client.name}
+                          loading="lazy"
+                          className="max-h-7 w-auto object-contain opacity-65 brightness-0 invert"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Center Product Accordion Row */}
+                  <div
+                    data-mosaic-core
+                    className="relative z-10 flex h-[380px] w-full gap-3 will-change-transform lg:h-[450px] lg:gap-4"
+                  >
+                    {displaySystems.map((project, idx) => {
+                      const originalIdx = PROVEN_SYSTEMS.findIndex((p) => p.id === project.id);
+                      const isExpanded = mosaicFocused && activeProductIdx === idx;
+                      const hasSelection = mosaicFocused && activeProductIdx !== null;
+                      const isCollapsed = hasSelection && !isExpanded;
+
+                      return (
+                        <Link
+                          key={project.id}
+                          to={`/clients#${project.id}`}
+                          onMouseEnter={() => {
+                            if (!mosaicFocused) return;
+                            setActiveProductIdx(idx);
+                            setActiveWorkIndex(originalIdx >= 0 ? originalIdx : idx);
+                          }}
+                          onFocus={() => {
+                            if (!mosaicFocused) return;
+                            setActiveProductIdx(idx);
+                            setActiveWorkIndex(originalIdx >= 0 ? originalIdx : idx);
+                          }}
+                          onClick={() =>
+                            setActiveWorkIndex(originalIdx >= 0 ? originalIdx : idx)
+                          }
+                          className={[
+                            "group relative flex min-w-0 overflow-hidden rounded-3xl border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                            isExpanded
+                              ? "flex-[5.2] border-[#bae6fd]/60 bg-gradient-to-br from-[#38bdf8] via-[#1092bf] to-[#0a3c5c] shadow-[0_30px_90px_rgba(16,146,191,0.35)]"
+                              : isCollapsed
+                              ? "flex-[0.85] border-white/15 bg-[#0a1926]/82 hover:border-[#38bdf8]/50"
+                              : "flex-1 border-white/15 bg-[#0c1d2c]/80 hover:border-white/35",
+                          ].join(" ")}
                         >
+                          {/* Resting / Focused Tile State */}
+                          <div
+                            className={[
+                              "absolute inset-0 flex flex-col items-center justify-center p-5 text-center transition-all duration-500",
+                              hasSelection
+                                ? "pointer-events-none scale-90 opacity-0"
+                                : "scale-100 opacity-100",
+                            ].join(" ")}
+                          >
+                            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <h3 className="mt-4 text-lg font-semibold tracking-[-0.02em] text-white lg:text-2xl">
+                              {project.name}
+                            </h3>
+                            <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">
+                              {project.category}
+                            </p>
+                          </div>
+
+                          {/* Compressed Vertical Strip State */}
+                          <div
+                            className={[
+                              "absolute inset-0 flex flex-col items-center justify-between py-6 transition-all duration-500",
+                              isCollapsed
+                                ? "opacity-100 delay-100"
+                                : "pointer-events-none opacity-0",
+                            ].join(" ")}
+                          >
+                            <span className="text-[11px] font-semibold tracking-[0.2em] text-[#7dd3fc]">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <span
+                              style={{ writingMode: "vertical-rl" }}
+                              className="rotate-180 whitespace-nowrap text-sm font-semibold tracking-wide text-white/80 transition-colors group-hover:text-white"
+                            >
+                              {project.name}
+                            </span>
+                            <span className="h-2 w-2 rounded-full bg-white/25 transition-colors group-hover:bg-[#38bdf8]" />
+                          </div>
+
+                          {/* Expanded Preview Showcase State */}
+                          <div
+                            className={[
+                              "flex h-full w-full flex-col justify-between p-6 transition-all duration-500 lg:p-7",
+                              isExpanded
+                                ? "translate-y-0 opacity-100 delay-150"
+                                : "pointer-events-none translate-y-4 opacity-0",
+                            ].join(" ")}
+                          >
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e0f2fe]">
+                                    {String(idx + 1).padStart(2, "0")} /{" "}
+                                    {String(displaySystems.length).padStart(2, "0")} ·{" "}
+                                    {project.category}
+                                  </span>
+                                  <span className="rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+                                    {project.status}
+                                  </span>
+                                </div>
+                                <h3 className="mt-2 truncate text-[clamp(1.6rem,2.6vw,2.4rem)] font-semibold leading-none tracking-[-0.03em] text-white">
+                                  {project.name}
+                                </h3>
+                                <p className="mt-2 line-clamp-2 max-w-[560px] text-[13px] leading-relaxed text-white/90">
+                                  {project.description}
+                                </p>
+                              </div>
+
+                              <span className="shrink-0 rounded-full bg-white/15 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-transform duration-300 group-hover:translate-x-1">
+                                Explore →
+                              </span>
+                            </div>
+
+                            <div className="relative mt-4 min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/25 bg-[#050d16] shadow-[0_24px_60px_rgba(3,10,18,0.45)]">
+                              {project.video ? (
+                                <video
+                                  autoPlay
+                                  loop
+                                  muted
+                                  playsInline
+                                  className="size-full object-cover"
+                                >
+                                  <source src={project.video} type="video/mp4" />
+                                </video>
+                              ) : (
+                                <img
+                                  src={project.image}
+                                  alt={project.name}
+                                  loading="lazy"
+                                  className="size-full object-cover object-top"
+                                />
+                              )}
+                              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#050d16]/55 to-transparent" />
+                            </div>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Mobile (< md) stacked cards */}
+                <div className="mt-8 grid gap-6 md:hidden">
+                  {displaySystems.map((project, idx) => {
+                    const originalIdx = PROVEN_SYSTEMS.findIndex((p) => p.id === project.id);
+                    return (
+                      <Link
+                        key={project.id}
+                        to={`/clients#${project.id}`}
+                        onClick={() =>
+                          setActiveWorkIndex(originalIdx >= 0 ? originalIdx : idx)
+                        }
+                        className="group block overflow-hidden rounded-3xl border border-white/15 bg-[#07121c]/85 p-5 transition-colors hover:border-[#38bdf8]/50"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]">
+                            {String(idx + 1).padStart(2, "0")} · {project.category}
+                          </span>
+                          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#bae6fd]">
+                            {project.status}
+                          </span>
+                        </div>
+                        <h3 className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-white">
                           {project.name}
                         </h3>
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        <span
-                          data-gl-text
-                          data-gl-pill
-                          data-gl-color="#bae6fd"
-                          className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#bae6fd]"
-                        >
-                          {project.status}
-                        </span>
-                        <span
-                          data-gl-text
-                          data-gl-color="#ffffff"
-                          className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.16em] text-white transition-transform duration-300 group-hover:translate-x-1.5"
-                        >
-                          Explore →
-                        </span>
-                      </div>
-                    </div>
-
-                    <div
-                      data-gl-frame
-                      className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/15 bg-[#060d15] shadow-[0_32px_90px_rgba(2,12,18,0.55)]"
-                    >
-                      {project.video ? (
-                        <video
-                          data-gl-media
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          className="size-full object-cover will-change-transform"
-                        >
-                          <source src={project.video} type="video/mp4" />
-                        </video>
-                      ) : (
-                        <img
-                          data-gl-media
-                          src={project.image}
-                          alt={project.name}
-                          loading="lazy"
-                          className="size-full object-cover object-top will-change-transform"
-                        />
-                      )}
-
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#38bdf8]/10 via-transparent to-white/5 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050b12]/75 via-[#050b12]/20 to-transparent" />
-                    </div>
-
-                    <p
-                      data-gl-text
-                      data-gl-wrap
-                      data-gl-color="#cbd5e1"
-                      className="mt-5 max-w-[680px] text-[14px] leading-relaxed text-[#cbd5e1] sm:mt-6 sm:text-[16px]"
-                    >
-                      {project.description}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                        <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#050d16]">
+                          {project.video ? (
+                            <video
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              className="size-full object-cover"
+                            >
+                              <source src={project.video} type="video/mp4" />
+                            </video>
+                          ) : (
+                            <img
+                              src={project.image}
+                              alt={project.name}
+                              loading="lazy"
+                              className="size-full object-cover object-top"
+                            />
+                          )}
+                        </div>
+                        <p className="mt-3 text-[13.5px] leading-relaxed text-[#cbd5e1]">
+                          {project.description}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {/* ================================================================
                 2. SERVICES / DIGITAL SOLUTIONS & ENTERPRISE SYSTEMS (/services)
                 ================================================================ */}
-            <div className="mt-32 border-t border-white/15 pt-20 sm:mt-40 sm:pt-28">
+            <div className="mt-20 border-t border-white/15 pt-20 sm:mt-24 sm:pt-28">
               <div className="flex flex-col justify-between gap-6 pb-12 lg:flex-row lg:items-end">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7dd3fc]">
@@ -796,14 +1071,6 @@ export default function Home() {
         <div
           aria-hidden="true"
           className="pointer-events-none relative z-10 h-28 bg-gradient-to-b from-transparent to-[#050811]"
-        />
-
-        {/* WebGL cylindrical page-fold layer synced to DOM rects */}
-        <FoldingShowcase
-          rootRef={showcaseRootRef}
-          projects={PROVEN_SYSTEMS}
-          liquid={liquidRef.current}
-          onStatus={setGlStatus}
         />
       </section>
     </main>
