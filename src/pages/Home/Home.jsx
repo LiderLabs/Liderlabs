@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { gsap, useGSAP } from "../../lib/gsap";
 import { useExperience } from "../../context/ExperienceContext";
 import { PROVEN_SYSTEMS } from "../../data/liderData";
+import FoldingShowcase from "./FoldingShowcase";
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smoothstep = (v) => {
@@ -13,8 +14,8 @@ const smoothstep = (v) => {
 const INTRO_TEXT_DELAY_MS = 180;
 let heroIntroPlayed = false;
 
-// Rich Deep-Lagoon Water-Caustic & Interactive Ripple Canvas
-function WaterAtmosphere() {
+// Rich Deep-Lagoon Water-Caustic & Interactive Ripple Canvas (reacts to scroll curl)
+function WaterAtmosphere({ liquidRef }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -63,15 +64,16 @@ function WaterAtmosphere() {
     const render = (now) => {
       animId = requestAnimationFrame(render);
       const t = now * 0.0006;
+      const curlEnergy = Math.min(Math.abs(liquidRef?.current?.v || 0), 1.25);
       ctx.clearRect(0, 0, width, height);
 
       // Soft drifting underwater caustic glow pools
       for (let i = 0; i < 4; i++) {
-        const cx = width * (0.2 + i * 0.22) + Math.sin(t + i * 1.7) * 90;
+        const cx = width * (0.2 + i * 0.22) + Math.sin(t + i * 1.7) * (90 + curlEnergy * 45);
         const cy = height * (0.16 + i * 0.23) + Math.cos(t * 0.8 + i) * 70;
         const rad = Math.max(width, 700) * 0.32;
         const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, rad);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+        grad.addColorStop(0, `rgba(56, 189, 248, ${(0.14 + curlEnergy * 0.05).toFixed(3)})`);
         grad.addColorStop(0.5, "rgba(45, 212, 191, 0.06)");
         grad.addColorStop(1, "rgba(11, 40, 51, 0)");
         ctx.fillStyle = grad;
@@ -106,7 +108,7 @@ function WaterAtmosphere() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [liquidRef]);
 
   return (
     <canvas
@@ -119,7 +121,12 @@ function WaterAtmosphere() {
 
 export default function Home() {
   const mainRef = useRef(null);
+  const showcaseRootRef = useRef(null);
+  const liquidRef = useRef({ v: 0 });
   const { setActiveRealmIndex, setActiveWorkIndex, isEntered } = useExperience();
+
+  const [glStatus, setGlStatus] = useState("init");
+  const glReady = glStatus === "ready";
 
   const [introT, setIntroT] = useState(0);
   const [introRevealed, setIntroRevealed] = useState(
@@ -155,33 +162,70 @@ export default function Home() {
     if (introRevealed) heroIntroPlayed = true;
   }, [introRevealed]);
 
-  // One-by-one enlarged Unseen-style scroll reveal & media scrub parallax
+  // DOM fallback scroll choreography when WebGL FoldingShowcase isn't active;
+  // automatically reverts when glReady is true so WebGL handles 3D transforms cleanly.
   useGSAP(
     () => {
+      if (glReady) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      gsap.utils.toArray("[data-showcase-item]").forEach((item) => {
-        gsap.from(item, {
-          y: 72,
-          scale: 0.94,
-          autoAlpha: 0,
-          duration: 0.95,
-          ease: "power3.out",
+      gsap.utils.toArray("[data-showcase-item]").forEach((item, idx) => {
+        const alt = idx % 2 === 0 ? -1 : 1;
+        const tl = gsap.timeline({
           scrollTrigger: {
             trigger: item,
-            start: "top 84%",
-            once: true,
+            start: "top 95%",
+            end: "bottom 5%",
+            scrub: 0.9,
           },
         });
 
-        const media = item.querySelector("[data-showcase-media]");
+        tl.fromTo(
+          item,
+          {
+            y: 56,
+            scale: 0.91,
+            rotateX: 7.5,
+            rotateZ: alt * 1.8,
+            autoAlpha: 0.15,
+            transformPerspective: 1400,
+          },
+          {
+            y: 0,
+            scale: 1,
+            rotateX: 0,
+            rotateZ: 0,
+            autoAlpha: 1,
+            ease: "power2.out",
+            duration: 0.42,
+          }
+        )
+          .to(item, {
+            y: 0,
+            scale: 1,
+            rotateX: 0,
+            rotateZ: 0,
+            autoAlpha: 1,
+            duration: 0.16,
+          })
+          .to(item, {
+            y: -32,
+            scale: 0.95,
+            rotateX: -5.5,
+            rotateZ: -alt * 1.1,
+            autoAlpha: 0.35,
+            ease: "power2.in",
+            duration: 0.42,
+          });
+
+        const media = item.querySelector("[data-gl-media]");
         if (media) {
           gsap.fromTo(
             media,
-            { scale: 1.09, yPercent: -4 },
+            { yPercent: -5, scale: 1.16 },
             {
-              scale: 1.0,
-              yPercent: 4,
+              yPercent: 5,
+              scale: 1.08,
               ease: "none",
               scrollTrigger: {
                 trigger: item,
@@ -194,7 +238,7 @@ export default function Home() {
         }
       });
     },
-    { scope: mainRef }
+    { scope: mainRef, dependencies: [glReady], revertOnUpdate: true }
   );
 
   const scrollToWorks = () => {
@@ -323,12 +367,13 @@ export default function Home() {
         </div>
       </div>
 
-      {/* PART 2: RICH DEEP OCEAN-TEAL WATER-FEEL REALM — ONE-BY-ONE ENLARGED SHOWCASE */}
+      {/* PART 2: RICH DEEP OCEAN-TEAL WATER-FEEL REALM — FOLDING WEBGL SHOWCASE */}
       <section
         id="water-works"
+        ref={showcaseRootRef}
         className="relative z-10 overflow-hidden bg-gradient-to-b from-[#0b2833] via-[#0e3442] to-[#082029] px-4 pb-28 pt-16 text-white sm:px-8 sm:pt-24 lg:px-12"
       >
-        <WaterAtmosphere />
+        <WaterAtmosphere liquidRef={liquidRef} />
         <div className="cinema-grain pointer-events-none absolute inset-0 opacity-25" />
 
         <div className="relative z-10 mx-auto max-w-[1160px]">
@@ -348,7 +393,7 @@ export default function Home() {
             </p>
           </div>
 
-          {/* One-by-One Enlarged Product Showcases (Unseen Video Template) */}
+          {/* One-by-One Enlarged Product Showcases (DOM layout synced to WebGL FoldingShowcase) */}
           <div className="mt-16 space-y-24 sm:mt-20 sm:space-y-32 lg:space-y-40">
             {PROVEN_SYSTEMS.map((project, idx) => (
               <Link
@@ -356,70 +401,107 @@ export default function Home() {
                 data-showcase-item
                 to="/clients"
                 onClick={() => setActiveWorkIndex(idx)}
-                className="group block"
+                className="group block will-change-transform"
               >
-                {/* Showcase Top Metadata Bar */}
-                <div className="mb-5 flex flex-col justify-between gap-4 sm:mb-7 sm:flex-row sm:items-end">
-                  <div>
-                    <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]">
-                      <span className="font-mono">
+                {/* Hidden visually once WebGL is ready; keeps layout, rects & click area intact */}
+                <div
+                  data-gl-card
+                  className={
+                    glReady ? "opacity-0 transition-opacity duration-300" : "opacity-100"
+                  }
+                >
+                  {/* Showcase Top Metadata Bar */}
+                  <div className="mb-5 flex flex-col justify-between gap-4 sm:mb-7 sm:flex-row sm:items-end">
+                    <div>
+                      <p
+                        data-gl-text
+                        data-gl-color="#7dd3fc"
+                        className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7dd3fc]"
+                      >
                         {String(idx + 1).padStart(2, "0")} /{" "}
-                        {String(PROVEN_SYSTEMS.length).padStart(2, "0")}
-                      </span>
-                      <span className="text-white/30">·</span>
-                      <span>{project.category}</span>
+                        {String(PROVEN_SYSTEMS.length).padStart(2, "0")} · {project.category}
+                      </p>
+                      <h3
+                        data-gl-text
+                        data-gl-color="#ffffff"
+                        className="mt-2 text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-none tracking-[-0.03em] text-white transition-colors duration-300 group-hover:text-[#7dd3fc]"
+                      >
+                        {project.name}
+                      </h3>
                     </div>
-                    <h3 className="mt-2 text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-none tracking-[-0.03em] text-white transition-colors duration-300 group-hover:text-[#7dd3fc]">
-                      {project.name}
-                    </h3>
+
+                    <div className="flex items-center gap-4">
+                      <span
+                        data-gl-text
+                        data-gl-pill
+                        data-gl-color="#bae6fd"
+                        className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#bae6fd] backdrop-blur-md"
+                      >
+                        {project.status}
+                      </span>
+                      <span
+                        data-gl-text
+                        data-gl-color="#ffffff"
+                        className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.16em] text-white transition-transform duration-300 group-hover:translate-x-1.5"
+                      >
+                        Explore →
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-4">
-                    <span className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#bae6fd] backdrop-blur-md">
-                      {project.status}
-                    </span>
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-transform duration-300 group-hover:translate-x-1.5">
-                      Explore <span>→</span>
-                    </span>
-                  </div>
-                </div>
-
-                {/* Enlarged Full-Stage Visual Frame */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/15 bg-[#061820] shadow-[0_32px_90px_rgba(2,12,18,0.55)]">
-                  <div data-showcase-media className="size-full will-change-transform">
+                  {/* Enlarged Full-Stage Visual Frame (DOM fallback + WebGL media rect) */}
+                  <div
+                    data-gl-frame
+                    className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-white/15 bg-[#061820] shadow-[0_32px_90px_rgba(2,12,18,0.55)]"
+                  >
                     {project.video ? (
                       <video
+                        data-gl-media
                         autoPlay
                         loop
                         muted
                         playsInline
-                        className="size-full object-cover"
+                        className="size-full object-cover will-change-transform"
                       >
                         <source src={project.video} type="video/mp4" />
                       </video>
                     ) : (
                       <img
+                        data-gl-media
                         src={project.image}
                         alt={project.name}
                         loading="lazy"
-                        className="size-full object-cover object-top"
+                        className="size-full object-cover object-top will-change-transform"
                       />
                     )}
+
+                    {/* Fallback overlays when WebGL isn't active */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#38bdf8]/10 via-transparent to-white/5 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#061820]/75 via-[#061820]/20 to-transparent" />
                   </div>
 
-                  {/* Subtle Water-Light Sheen & Bottom Reflection */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#38bdf8]/10 via-transparent to-white/5 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#061820]/75 via-[#061820]/20 to-transparent" />
+                  {/* Editorial Caption Below Frame */}
+                  <p
+                    data-gl-text
+                    data-gl-wrap
+                    data-gl-color="#cbd5e1"
+                    className="mt-5 max-w-[680px] text-[14px] leading-relaxed text-[#cbd5e1] sm:mt-6 sm:text-[16px]"
+                  >
+                    {project.description}
+                  </p>
                 </div>
-
-                {/* Editorial Caption Below Frame */}
-                <p className="mt-5 max-w-[680px] text-[14px] leading-relaxed text-[#cbd5e1] sm:mt-6 sm:text-[16px]">
-                  {project.description}
-                </p>
               </Link>
             ))}
           </div>
         </div>
+
+        {/* WebGL cylindrical page-fold layer synced to DOM rects */}
+        <FoldingShowcase
+          rootRef={showcaseRootRef}
+          projects={PROVEN_SYSTEMS}
+          liquid={liquidRef.current}
+          onStatus={setGlStatus}
+        />
       </section>
     </main>
   );

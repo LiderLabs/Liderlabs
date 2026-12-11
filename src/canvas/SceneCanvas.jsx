@@ -476,12 +476,14 @@ export default function SceneCanvas() {
     };
 
     const serverMedia = createVideoTexture("/videos/bento-server.mp4");
-    const serverWallGeo = new THREE.PlaneGeometry(11.5, 6.5);
+    const serverWallGeo = new THREE.PlaneGeometry(1, 1);
     const serverWallMat = new THREE.MeshBasicMaterial({
       map: serverMedia.tex,
       color: 0x88d8f5,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.36,
+      fog: false,
+      depthWrite: false,
     });
     const serverWall = new THREE.Mesh(serverWallGeo, serverWallMat);
     serverWall.position.set(0, 0, -4.6);
@@ -883,7 +885,10 @@ export default function SceneCanvas() {
         portalMaterials[i].opacity = 0.42 * portalFade;
       }
 
-      serverWall.visible = route === "/" && homeIntroT < 0.92;
+      const serverWallFade = route === "/" ? 1 - smoothstep((homeIntroT - 0.55) / 0.35) : 0;
+      serverWall.visible = serverWallFade > 0.01;
+      serverWallMat.opacity = 0.36 * serverWallFade;
+
       chamberGroup.visible = route === "/services";
       galleryGroup.visible = route === "/clients";
       spireGroup.visible = route === "/about";
@@ -916,6 +921,32 @@ export default function SceneCanvas() {
       camera.position.lerp(targetCamPos, 1 - Math.exp(-3.8 * dt));
       currentLookAt.lerp(targetLookAt, 1 - Math.exp(-4.5 * dt));
       camera.lookAt(currentLookAt);
+
+      // Keep full-screen "object-cover" scale on the background light-emitting video
+      if (serverWall.visible) {
+        const dist = Math.max(1, Math.abs(camera.position.z - serverWall.position.z));
+        const visH = 2 * dist * Math.tan((camera.fov * Math.PI) / 360);
+        const visW = visH * camera.aspect;
+        const vid = serverMedia.vid;
+        const vidAspect =
+          vid && vid.videoWidth && vid.videoHeight ? vid.videoWidth / vid.videoHeight : 16 / 9;
+        const overscan = 1.18;
+
+        let planeW;
+        let planeH;
+        if (camera.aspect > vidAspect) {
+          planeW = visW * overscan;
+          planeH = planeW / vidAspect;
+        } else {
+          planeH = visH * overscan;
+          planeW = planeH * vidAspect;
+        }
+
+        serverWall.scale.set(planeW, planeH, 1);
+        serverWall.position.x = camera.position.x * 0.35;
+        serverWall.position.y = camera.position.y * 0.35;
+        serverWall.lookAt(camera.position);
+      }
 
       if (route === "/" && homeIntroT < 0.08) {
         refreshStageRect();
