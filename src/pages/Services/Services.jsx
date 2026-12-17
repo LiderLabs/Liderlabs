@@ -1,291 +1,255 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
-  APPROACHES,
-  CLIENT_LOGOS,
-  DEV_STEPS,
   DIGITAL_SOLUTIONS,
   ENTERPRISE_SERVICES,
   METRICS,
+  PROCESS_STORY,
 } from "../../data/liderData";
+import solUiux from "../../assets/images/sol-uiux.jpg";
+import solConsultancy from "../../assets/images/sol-consultancy.jpg";
+
+/* ---------- Sketch icons ---------- */
+const ICONS = {
+  enterprise: "M22 100V48H58V100 M58 100V32H96V100 M22 100H98 M34 62H44 M34 74H44 M70 46H82 M70 58H82 M70 70H82",
+  web: "M18 30H102V90H18Z M18 42H102 M32 56H60 M32 68H74 M32 80H50",
+  security: "M60 14L100 28C100 62 88 90 60 106C32 90 20 62 20 28Z M42 60L56 74L80 46",
+  automation: "M26 42a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M70 42a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M48 82a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M50 42H70 M44 54L54 72 M76 54L66 72",
+  advisory: "M22 60a38 38 0 1 0 76 0a38 38 0 1 0-76 0 M60 22L68 56L96 60L68 64L60 98L52 64L24 60L52 56Z",
+  networking: "M48 60a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M24 30L51 51 M96 30L69 51 M24 90L51 69 M96 90L69 69 M20 28h8 M92 28h8 M20 92h8 M92 92h8",
+  ruler: "M18 88L92 16L106 30L32 102Z M30 76l8 8 M50 56l8 8 M70 36l8 8",
+  gauge: "M20 78A40 40 0 0 1 100 78 M60 78L82 46 M28 78h6 M86 78h6 M60 38v6",
+};
+
+const PROCESS_ICONS = ["advisory", "ruler", "gauge"];
+
+function Sketch({ name, className }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden="true" filter="url(#services-sketch-wobble)">
+      <path
+        d={ICONS[name] || ICONS.enterprise}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+const H2 = "text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-[#113F54]";
 
 export default function Services() {
   const { hash } = useLocation();
-  const [activeSolutionIdx, setActiveSolutionIdx] = useState(0);
-  const currentSolution =
-    DIGITAL_SOLUTIONS[activeSolutionIdx] || DIGITAL_SOLUTIONS[0];
+  const [activeId, setActiveId] = useState(ENTERPRISE_SERVICES[0].id);
+  const [openSolution, setOpenSolution] = useState(DIGITAL_SOLUTIONS[0].id);
+
+  /* Keep /services#id links working */
+  useEffect(() => {
+    const id = hash.slice(1);
+    if (ENTERPRISE_SERVICES.some((s) => s.id === id)) {
+      setActiveId(id);
+      document.getElementById("capabilities")?.scrollIntoView();
+    }
+    if (DIGITAL_SOLUTIONS.some((s) => s.id === id)) setOpenSolution(id);
+  }, [hash]);
+
+  const active = ENTERPRISE_SERVICES.find((s) => s.id === activeId) || ENTERPRISE_SERVICES[0];
+  const half = Math.ceil(ENTERPRISE_SERVICES.length / 2);
+  const sides = [ENTERPRISE_SERVICES.slice(0, half), ENTERPRISE_SERVICES.slice(half)];
+
+  /* Override digital solution images with newly generated ones */
+  const solutionImage = (sol) => {
+    if (sol.id === "uiux") return solUiux;
+    if (sol.id === "consultancy") return solConsultancy;
+    return sol.image;
+  };
+
+  const renderNode = (service, side) => {
+    const on = service.id === active.id;
+    return (
+      <div key={service.id} className="relative flex items-center">
+        <button
+          type="button"
+          onClick={() => setActiveId(service.id)}
+          aria-pressed={on}
+          className="relative z-10 flex h-full w-full items-center gap-3 rounded-full border bg-white px-3 py-3 text-left text-[13px] font-semibold leading-tight text-[#113F54] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#196482] lg:h-auto lg:px-5 lg:py-4 lg:text-[14px]"
+          style={{ borderColor: on ? service.accent : "#dbe7ee", boxShadow: on ? `inset 0 0 0 1px ${service.accent}` : "none" }}
+        >
+          <span className="shrink-0" style={{ color: service.accent }}>
+            <Sketch name={service.id} className="h-8 w-8" />
+          </span>
+          {service.title}
+        </button>
+        {/* Wire into the core panel (desktop) */}
+        <span
+          aria-hidden="true"
+          className={`absolute top-1/2 hidden w-10 lg:block ${side === 0 ? "left-full" : "right-full"}`}
+          style={{ height: on ? 3 : 1, backgroundColor: on ? service.accent : "#cfdfe8" }}
+        />
+      </div>
+    );
+  };
 
   return (
-    <main className="relative z-10 px-4 pb-24 pt-32 sm:px-8 sm:pt-36 lg:px-10">
-      <div className="mx-auto max-w-[1240px]">
-        {/* HERO */}
-        <section className="mx-auto max-w-[960px] text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#38bdf8]">
-            Services &amp; Capabilities
-          </p>
-          <h1 className="mt-4 text-[clamp(2.25rem,5.5vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white">
-            Engineering Scalable Software{" "}
-            <span className="block text-[#1092bf]">
-              &amp; Critical Digital Infrastructure.
-            </span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-[720px] text-[14px] leading-7 text-white/70 sm:text-[16px]">
-            We design, architect, and deploy resilient enterprise solutions, from
-            high-throughput cloud platforms and national payment switch
-            integrations to bespoke web systems tailored for Africa&apos;s most
-            ambitious institutions.
-          </p>
+    <main className="relative z-10 overflow-hidden bg-white text-[#113F54]">
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <filter id="services-sketch-wobble" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" />
+        </filter>
+      </svg>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+      {/* HERO */}
+      <section className="mx-auto max-w-[1000px] px-4 pt-32 text-center sm:pt-44">
+        <h1 className="text-balance text-[clamp(2.5rem,6.5vw,5rem)] font-semibold leading-[1] tracking-[-0.045em]">
+          Engineering scalable software and critical digital infrastructure.
+        </h1>
+        <p className="mx-auto mt-7 max-w-[640px] text-[15px] leading-relaxed text-[#5b6b75] sm:text-[17px]">
+          We design, architect, and deploy resilient enterprise solutions, from high-throughput cloud
+          platforms and payment switch integrations to bespoke web systems built for Africa&rsquo;s most
+          ambitious institutions.
+        </p>
+      </section>
+
+      {/* SYSTEM MAP — six services wired into one core */}
+      <section id="capabilities" className="mx-auto max-w-[1240px] scroll-mt-28 px-4 py-20 sm:px-8 lg:py-28">
+        {ENTERPRISE_SERVICES.map((s) => (
+          <span key={s.id} id={s.id} />
+        ))}
+        <div className="grid gap-3 lg:grid-cols-[250px_1fr_250px] lg:gap-10">
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-col lg:justify-around">
+            {sides[0].map((s) => renderNode(s, 0))}
+          </div>
+
+          <article
+            aria-live="polite"
+            className="order-last mt-4 flex min-h-[500px] flex-col items-center justify-center rounded-[3rem] border-2 p-7 text-center sm:p-12 lg:order-none lg:mt-0"
+            style={{
+              borderColor: active.accent,
+              backgroundImage: "radial-gradient(#d5e6ef 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+            }}
+          >
+            <span style={{ color: active.accent }}>
+              <Sketch name={active.id} className="h-24 w-24" />
+            </span>
+            <h2 className="mt-5 bg-white px-3 text-[clamp(1.6rem,3vw,2.4rem)] font-semibold tracking-[-0.03em]">
+              {active.title}
+            </h2>
+            <p className="mt-4 max-w-[520px] bg-white px-3 text-[15px] leading-7 text-[#5b6b75]">
+              {active.description}
+            </p>
+            <div className="mt-6 flex max-w-[560px] flex-wrap justify-center gap-2">
+              {active.points.map((point) => (
+                <span key={point} className="rounded-lg border border-[#dbe7ee] bg-white px-3 py-2 text-[12.5px] font-medium">
+                  {point}
+                </span>
+              ))}
+            </div>
             <Link
               to="/contact/sales"
-              className="inline-flex h-12 w-full max-w-[250px] items-center justify-center rounded-full bg-white px-7 text-xs font-semibold text-[#050811] transition-transform duration-300 hover:scale-105 sm:w-auto"
+              className="mt-8 rounded-full bg-[#113F54] px-7 py-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#196482]"
             >
-              Schedule a consultation
+              Discuss this service
             </Link>
-            <a
-              href="#capabilities"
-              className="inline-flex h-12 w-full max-w-[250px] items-center justify-center rounded-full border border-white/15 bg-[#050811]/60 px-7 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:border-[#1092bf] sm:w-auto"
-            >
-              Explore Capabilities
-            </a>
+          </article>
+
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-col lg:justify-around">
+            {sides[1].map((s) => renderNode(s, 1))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ENTERPRISE SYSTEMS (6 Disciplines — deep-linkable from Home stop cards) */}
-        <section id="capabilities" className="mt-24 scroll-mt-28">
-          <div className="grid gap-5 lg:grid-cols-[1fr_0.8fr] lg:items-end">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#38bdf8]">
-                Specialized Disciplines
-              </p>
-              <h2 className="mt-3 text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold tracking-tight text-white">
-                End-to-End Enterprise Systems
-              </h2>
-            </div>
-            <p className="max-w-[520px] text-[13px] leading-6 text-white/65 lg:justify-self-end">
-              Modular, resilient, and built to scale under critical operational
-              pressure. Explore how our technology teams help organizations
-              build secure, connected, and efficient digital environments.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {ENTERPRISE_SERVICES.map((service) => {
-              const isTargeted = hash === `#${service.id}`;
-              return (
-                <article
-                  key={service.id}
-                  id={service.id}
-                  className={[
-                    "flex scroll-mt-32 flex-col justify-between rounded-2xl border bg-[#050811]/75 p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#1092bf]/50 sm:p-7",
-                    isTargeted
-                      ? "border-[#38bdf8] shadow-[0_0_40px_rgba(56,189,248,0.2)]"
-                      : "border-white/10",
-                  ].join(" ")}
-                >
-                  <div>
-                    <span className="inline-block border-b border-[#1092bf] pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
-                      {service.category}
-                    </span>
-                    <h3 className="mt-5 text-xl font-semibold text-white">
-                      {service.title}
-                    </h3>
-                    <p className="mt-3 text-[13px] leading-6 text-white/65">
-                      {service.description}
-                    </p>
-                  </div>
-
-                  <ul className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[12px] text-white/75">
-                    {service.points.map((point) => (
-                      <li key={point} className="flex items-start gap-2.5">
-                        <span
-                          className="mt-2 size-1.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: service.accent }}
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* COMPLETE DIGITAL SOLUTIONS (Interactive Product Story) */}
-        <section className="mt-24 rounded-3xl border border-white/10 bg-[#050811]/75 p-6 backdrop-blur-xl sm:p-10">
-          <div className="max-w-[660px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#38bdf8]">
-              Digital Craftsmanship
-            </p>
-            <h2 className="mt-3 text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-[1.06] tracking-tight text-white">
-              Complete digital solutions for modern businesses
-            </h2>
-            <p className="mt-3 text-[13px] leading-6 text-white/65 sm:text-[14px]">
-              From idea to impact, we design, build, and support digital products
-              that drive real growth.
-            </p>
-          </div>
-
-          <div className="mt-9 grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="space-y-3">
-              {DIGITAL_SOLUTIONS.map((sol, idx) => {
-                const isActive = activeSolutionIdx === idx;
-                return (
-                  <button
-                    key={sol.id}
-                    type="button"
-                    onClick={() => setActiveSolutionIdx(idx)}
-                    className={[
-                      "w-full rounded-2xl border p-5 text-left transition-all duration-300",
-                      isActive
-                        ? "border-[#1092bf]/60 bg-[#1092bf]/15"
-                        : "border-white/10 bg-white/[0.02] hover:border-white/25",
-                    ].join(" ")}
-                  >
-                    <h3 className="text-base font-semibold text-white">
-                      {sol.title}
-                    </h3>
-                    <p className="mt-1.5 text-[13px] leading-6 text-white/65">
-                      {sol.description}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#070b14] p-3">
-              <img
-                src={currentSolution.image}
-                alt={`${currentSolution.title} showcase`}
-                className="aspect-[16/10] w-full rounded-xl object-contain"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* OUR APPROACH */}
-        <section className="mt-24">
-          <h2 className="text-center text-[clamp(1.85rem,3.6vw,2.75rem)] font-semibold tracking-tight text-white">
-            Our approach
-          </h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {APPROACHES.map((item) => (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-white/10 bg-[#050811]/75 p-7 text-center backdrop-blur-xl"
-              >
-                <h3 className="text-lg font-semibold text-white">{item.title}</h3>
-                <p className="mt-3 text-[13px] leading-6 text-white/65">
-                  {item.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* DEVELOPMENT PROCESS */}
-        <section className="mt-24 rounded-3xl border border-white/10 bg-[#050811]/75 p-6 backdrop-blur-xl sm:p-10">
-          <h2 className="text-center text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold tracking-tight text-white">
-            How does the development process look like?
-          </h2>
-
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {DEV_STEPS.map((step) => (
-              <article
-                key={step.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center"
-              >
-                <span className="mx-auto block h-0.5 w-10 rounded-full bg-[#1092bf]" />
-                <h3 className="mt-5 text-base font-semibold text-white">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[12px] leading-6 text-white/65 sm:text-[13px]">
-                  {step.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* PROOF & METRICS */}
-        <section className="mt-24">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-            {METRICS.map((metric) => (
-              <div
-                key={metric.label}
-                className="rounded-2xl border border-white/10 bg-[#050811]/70 px-4 py-6 text-center backdrop-blur-xl"
-              >
-                <p className="text-3xl font-bold text-[#38bdf8] sm:text-4xl">
-                  {metric.value}
-                </p>
-                <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
-                  {metric.label}
-                </p>
+      {/* PROCESS — one continuous line */}
+      <section id="process" className="mx-auto max-w-[1240px] scroll-mt-28 px-4 py-20 sm:px-8">
+        <h2 className={`${H2} text-center`}>How we work.</h2>
+        <div className="relative mt-16 grid gap-14 md:grid-cols-3 md:gap-8">
+          <span aria-hidden="true" className="absolute left-[16%] right-[16%] top-12 hidden h-[2px] bg-[#39ACE0] md:block" />
+          {PROCESS_STORY.map((step, i) => (
+            <div key={step.id} className="relative flex flex-col items-center text-center">
+              <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#39ACE0] bg-white text-[#196482]">
+                <Sketch name={PROCESS_ICONS[i % PROCESS_ICONS.length]} className="h-14 w-14" />
               </div>
-            ))}
-          </div>
+              <h3 className="mt-6 text-[1.3rem] font-semibold tracking-[-0.02em]">{step.title}</h3>
+              <p className="mt-3 max-w-[340px] text-[14px] leading-relaxed text-[#5b6b75]">{step.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-          <div className="mt-12 text-center">
-            <h2 className="text-[clamp(1.65rem,3.2vw,2.4rem)] font-semibold tracking-tight text-white">
-              Trusted by Leading Businesses in Ghana &amp; Beyond
-            </h2>
-            <p className="mx-auto mt-3 max-w-[580px] text-[13px] text-white/65">
-              Powering transactional reliability for banks, telcos, and growing enterprises.
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-            {CLIENT_LOGOS.map((client, idx) => (
-              <div
-                key={client.name}
-                className={[
-                  "flex h-16 items-center justify-center rounded-xl border border-white/15 bg-white/95 px-3",
-                  idx === CLIENT_LOGOS.length - 1 ? "col-span-2 sm:col-span-1" : "",
-                ].join(" ")}
+      {/* DIGITAL SOLUTIONS — expanding panels */}
+      <section className="mx-auto max-w-[1240px] px-4 py-20 sm:px-8">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <h2 className={`${H2} max-w-[560px]`}>Complete digital solutions.</h2>
+          <p className="max-w-[420px] text-[15px] leading-7 text-[#5b6b75]">
+            From idea to impact, we design, build, and support digital products that drive real growth.
+          </p>
+        </div>
+        <div className="mt-12 flex flex-col gap-3 md:h-[560px] md:flex-row">
+          {DIGITAL_SOLUTIONS.map((sol) => {
+            const open = sol.id === openSolution;
+            return (
+              <button
+                key={sol.id}
+                id={sol.id}
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenSolution(sol.id)}
+                onMouseEnter={() => setOpenSolution(sol.id)}
+                onFocus={() => setOpenSolution(sol.id)}
+                className={`relative min-w-0 scroll-mt-32 overflow-hidden rounded-[2rem] bg-[#113F54] text-left transition-all duration-500 motion-reduce:transition-none md:h-auto md:basis-0 ${open ? "h-[420px] md:grow-[3.5]" : "h-[140px] md:grow"}`}
               >
                 <img
-                  src={client.logo}
-                  alt={`${client.name} logo`}
+                  src={solutionImage(sol)}
+                  alt=""
                   loading="lazy"
-                  className="max-h-8 max-w-full object-contain"
+                  className="absolute inset-0 size-full object-cover object-top"
                 />
-              </div>
-            ))}
-          </div>
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#050811]/95 via-[#050811]/40 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 block p-5 sm:p-7">
+                  <span className="block text-[1.15rem] font-semibold leading-tight text-white sm:text-[1.4rem]">{sol.title}</span>
+                  {open && <span className="mt-2 block max-w-[440px] text-[13.5px] leading-relaxed text-white/85">{sol.description}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
-          <div className="mt-8 text-center">
-            <Link
-              to="/clients"
-              className="text-xs font-semibold uppercase tracking-wider text-[#38bdf8] hover:text-white"
-            >
-              Explore client case studies
-            </Link>
-          </div>
-        </section>
+      {/* PROOF — metrics */}
+      <section className="mx-auto max-w-[1240px] px-4 py-20 text-center sm:px-8">
+        <div className="flex flex-wrap items-baseline justify-center gap-x-14 gap-y-8">
+          {METRICS.map((metric) => (
+            <p key={metric.label} className="flex items-baseline gap-3">
+              <span className="text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.05em] text-[#1092bf]">
+                {metric.value}
+              </span>
+              <span className="max-w-[130px] text-left text-[13px] font-medium leading-snug">{metric.label}</span>
+            </p>
+          ))}
+        </div>
+      </section>
 
-        {/* CTA */}
-        <section className="mt-24 rounded-3xl border border-[#1092bf]/30 bg-gradient-to-br from-[#0a192f]/90 via-[#050811]/90 to-[#062436]/90 px-6 py-12 text-center backdrop-blur-xl sm:px-12 sm:py-16">
-          <h2 className="text-[clamp(2rem,4.5vw,3.2rem)] font-semibold tracking-tight text-white">
-            Work with us
-          </h2>
-          <p className="mt-3 text-sm font-medium text-[#38bdf8]">
-            Let&apos;s build reliable, future-proof software together!
-          </p>
-          <p className="mx-auto mt-3 max-w-[580px] text-[13px] leading-6 text-white/70">
-            Whether you need to overhaul a high-volume payment processor or launch an enterprise platform, our seasoned architects are ready.
-          </p>
-          <div className="mt-8">
-            <Link
-              to="/contact/sales"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-xs font-semibold text-[#050811] transition-transform duration-300 hover:scale-105"
-            >
-              Fill out the contact form
-            </Link>
+      {/* CTA */}
+      <section className="mx-auto max-w-[1240px] px-4 pb-28 pt-12 sm:px-8">
+        <div className="flex flex-col items-center gap-10 border-t-2 border-[#113F54] pt-16 md:flex-row md:justify-between">
+          <div className="max-w-[640px] text-center md:text-left">
+            <h2 className="text-[clamp(3rem,9vw,7rem)] font-semibold leading-[0.95] tracking-[-0.055em]">Work with us.</h2>
+            <p className="mt-6 text-[15px] leading-relaxed text-[#5b6b75]">
+              Let&rsquo;s build reliable, future-proof software together. Whether you need to overhaul a
+              high-volume payment processor or launch an enterprise platform, our seasoned architects are ready.
+            </p>
           </div>
-        </section>
-      </div>
+          <Link
+            to="/contact/sales"
+            className="flex h-48 w-48 shrink-0 items-center justify-center rounded-full bg-[#39ACE0] p-8 text-center text-[16px] font-semibold text-[#0B3448] transition-colors hover:bg-[#113F54] hover:text-white"
+          >
+            Schedule a consultation
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

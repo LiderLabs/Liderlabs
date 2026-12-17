@@ -78,13 +78,18 @@ function LiderOfficialLogo({ isDaylight }) {
 
 export default function Navbar() {
   const { isMenuOpen, setIsMenuOpen, pathname, activeRealmIndex } = useExperience();
-  const isDaylight = pathname === "/" && activeRealmIndex === 1;
+
+  // Daylight (dark text on light page) applies to every inner route,
+  // plus Home after the hero fades into the white dome.
+  // Dark (white text) applies only to the Home hero (dark 3D backdrop).
+  const isDaylight =
+    pathname !== "/" || (pathname === "/" && activeRealmIndex === 1);
 
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[80] px-4 pt-4 sm:px-8 sm:pt-7">
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
-          {/* Left: Official Logo embedded directly on the page (no container) */}
+          {/* Left: Official Logo embedded directly on the page */}
           <div className="pointer-events-auto">
             <Link
               to="/"
@@ -96,7 +101,14 @@ export default function Navbar() {
           </div>
 
           {/* Center: Desktop Nav Links */}
-          <nav className="pointer-events-auto hidden items-center gap-8 rounded-full border border-white/10 bg-[#050811]/75 px-7 py-2.5 backdrop-blur-md md:flex">
+          <nav
+            className={[
+              "pointer-events-auto hidden items-center gap-8 rounded-full border px-7 py-2.5 backdrop-blur-md transition-colors duration-500 md:flex",
+              isDaylight
+                ? "border-[#e5e5ea] bg-white/85"
+                : "border-white/10 bg-[#050811]/75",
+            ].join(" ")}
+          >
             {[
               { name: "Clients", path: "/clients" },
               { name: "Services", path: "/services" },
@@ -108,7 +120,13 @@ export default function Navbar() {
                 className={({ isActive }) =>
                   [
                     "text-[13px] font-medium tracking-wide transition-colors duration-300",
-                    isActive ? "text-[#38bdf8]" : "text-white/80 hover:text-white",
+                    isActive
+                      ? isDaylight
+                        ? "text-[#1092bf]"
+                        : "text-[#38bdf8]"
+                      : isDaylight
+                      ? "text-[#1d1d1f]/80 hover:text-[#1d1d1f]"
+                      : "text-white/80 hover:text-white",
                   ].join(" ")
                 }
               >
@@ -117,7 +135,7 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Right: Start Project + Mobile Typographic Menu */}
+          {/* Right: Start Project + Mobile Menu button */}
           <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
             <Link
               to="/contact/sales"
@@ -134,7 +152,12 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex h-10 items-center justify-center rounded-full border border-white/15 bg-[#050811]/75 px-4 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:border-white/30 md:hidden"
+              className={[
+                "inline-flex h-10 items-center justify-center rounded-full border px-4 text-[12px] font-medium backdrop-blur-md transition-colors md:hidden",
+                isDaylight
+                  ? "border-[#e5e5ea] bg-white/85 text-[#1d1d1f] hover:border-[#d2d2d7]"
+                  : "border-white/15 bg-[#050811]/75 text-white hover:border-white/30",
+              ].join(" ")}
             >
               {isMenuOpen ? "Close" : "Menu"}
             </button>

@@ -19,6 +19,7 @@ import ContactSales from "./pages/Contact/ContactSales";
 
 function AppShell() {
   const { scrollProgressRef, pathname } = useExperience();
+  const isHome = pathname === "/";
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -46,7 +47,15 @@ function AppShell() {
   }, [scrollProgressRef, pathname]);
 
   return (
-    <div className="relative flex min-h-screen flex-col text-white selection:bg-[#1092bf] selection:text-white">
+    <div
+      className={[
+        "relative flex min-h-screen flex-col",
+        // Home sits on top of the persistent 3D canvas — keep the wrapper transparent.
+        // Inner routes get a clean light surface so the 3D never bleeds through.
+        isHome ? "text-white" : "bg-[#f5f5f7] text-[#1d1d1f]",
+        "selection:bg-[#1092bf] selection:text-white",
+      ].join(" ")}
+    >
       {/* Persistent 3D World across ALL routes */}
       <SceneCanvas />
 
@@ -55,7 +64,7 @@ function AppShell() {
       <Navbar />
       <ScrollToHash />
 
-      {/* DOM Content Layer floating cleanly above the 3D world */}
+      {/* DOM Content Layer */}
       <div className="relative z-10 flex-1 pointer-events-none [&_*]:pointer-events-auto">
         <Routes>
           <Route path="/" element={<Home />} />
