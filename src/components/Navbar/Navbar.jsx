@@ -3,9 +3,8 @@ import { useExperience } from "../../context/ExperienceContext";
 
 const navLinks = [
   { name: "Home", path: "/", desc: "Interactive Experience" },
-  { name: "Clients", path: "/clients", desc: "Proven Systems & Partners" },
-  { name: "Services", path: "/services", desc: "Enterprise Disciplines" },
   { name: "About", path: "/about", desc: "Philosophy & Engineering" },
+  { name: "Services", path: "/services", desc: "Enterprise Disciplines" },
   { name: "Contact", path: "/contact", desc: "Start a Project" },
 ];
 
@@ -109,11 +108,7 @@ export default function Navbar() {
                 : "border-white/10 bg-[#050811]/75",
             ].join(" ")}
           >
-            {[
-              { name: "Clients", path: "/clients" },
-              { name: "Services", path: "/services" },
-              { name: "About", path: "/about" },
-            ].map((link) => (
+            {navLinks.slice(1).map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}

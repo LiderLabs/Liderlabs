@@ -55,14 +55,15 @@ export default function Clients() {
         </p>
       </section>
 
-      {/* SHOWCASE — screens in depth */}
+      {/* SYSTEMS — screens in depth with project details */}
       <section
-        className="pb-20 pt-14"
+        className="pb-20 pt-24"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
+        <h2 className={`${H2} mb-12 px-4 text-center`}>Systems we&apos;ve engineered</h2>
         <div className="relative h-[clamp(230px,40vw,500px)] [perspective:1600px]">
           {PROVEN_SYSTEMS.map((project, i) => {
             let offset = (i - current + total) % total;
@@ -88,9 +89,21 @@ export default function Clients() {
             );
           })}
         </div>
-        <p aria-live={paused ? "polite" : "off"} className="mt-6 px-4 text-center text-[18px] font-semibold">
-          {featured.name}
-        </p>
+        <div aria-live={paused ? "polite" : "off"} className="mx-auto mt-8 flex min-h-[260px] max-w-[720px] flex-col items-center px-4 text-center">
+          <h3 className="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.03em]">{featured.name}</h3>
+          <p className="mt-2 flex flex-wrap justify-center gap-x-6 text-[13px] font-medium">
+            <span>{featured.category}</span>
+            <span className="text-[#1092bf]">{featured.status}</span>
+          </p>
+          <p className="mt-4 text-[15px] leading-7 text-[#5b6b75]">{featured.description}</p>
+          <button
+            type="button"
+            onClick={() => setInspectedProject(featured)}
+            className="mt-6 rounded-full bg-[#113F54] px-8 py-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#196482]"
+          >
+            Inspect
+          </button>
+        </div>
         <div className="mt-4 flex justify-center">
           {PROVEN_SYSTEMS.map((project, i) => (
             <button key={project.id} type="button" aria-label={`Show ${project.name}`} onClick={() => setActiveWorkIndex(i)} className="px-1 py-2">
@@ -108,32 +121,6 @@ export default function Clients() {
             <p className="mt-1 text-[14px] text-[#5b6b75]">{metric.label}</p>
           </div>
         ))}
-      </section>
-
-      {/* WORKS — staggered gallery */}
-      <section className="mx-auto max-w-[1140px] px-4 py-24 sm:px-8">
-        <h2 className={H2}>Systems we&apos;ve engineered</h2>
-        <p className="mt-4 text-[15px] text-[#5b6b75]">Select any product to inspect live previews.</p>
-        <div className="mt-14 gap-10 md:columns-2">
-          {PROVEN_SYSTEMS.map((project, i) => (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => setInspectedProject(project)}
-              className="group mb-16 block w-full break-inside-avoid text-left"
-            >
-              <span className={`block overflow-hidden rounded-[2rem] bg-[#EAF6FC] ${i % 3 === 0 ? "aspect-[4/5]" : "aspect-[4/3]"}`}>
-                <Media project={project} className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
-              </span>
-              <span className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[1.6rem] font-semibold tracking-[-0.025em] group-hover:text-[#1092bf]">{project.name}</span>
-                <span className="text-[13px] font-medium text-[#196482]">{project.status}</span>
-              </span>
-              <span className="mt-1 block text-[13px] font-medium">{project.category}</span>
-              <span className="mt-2 block text-[14px] leading-7 text-[#5b6b75]">{project.description}</span>
-            </button>
-          ))}
-        </div>
       </section>
 
       {/* TESTIMONIALS — one voice at a time */}
