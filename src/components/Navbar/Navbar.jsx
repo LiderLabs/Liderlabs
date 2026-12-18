@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
 import { useExperience } from "../../context/ExperienceContext";
 
@@ -7,6 +8,8 @@ const navLinks = [
   { name: "Services", path: "/services", desc: "Enterprise Disciplines" },
   { name: "Contact", path: "/contact", desc: "Start a Project" },
 ];
+
+const DARK_HERO_PATHS = ["/about"];
 
 function LiderOfficialLogo({ isDaylight }) {
   return (
@@ -81,8 +84,47 @@ export default function Navbar() {
   // Daylight (dark text on light page) applies to every inner route,
   // plus Home after the hero fades into the white dome.
   // Dark (white text) applies only to the Home hero (dark 3D backdrop).
+  // Home turns light once you scroll onto the white sections.
+  // Pages listed in DARK_HERO_PATHS start with a dark hero, so the navbar stays
+  // white until you scroll past that hero.
+  const [pastHero, setPastHero] = useState(false);
+  const [overDarkHero, setOverDarkHero] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      if (pathname === "/") {
+        const section = document.getElementById("water-works");
+        if (section) {
+          setPastHero(section.getBoundingClientRect().top <= window.innerHeight * 0.05);
+        }
+        setOverDarkHero(false);
+        return;
+      }
+
+      setPastHero(false);
+      if (DARK_HERO_PATHS.includes(pathname)) {
+        const hero = document.querySelector("main section");
+        setOverDarkHero(
+          hero
+            ? hero.getBoundingClientRect().bottom > 70
+            : window.scrollY < window.innerHeight * 0.6
+        );
+      } else {
+        setOverDarkHero(false);
+      }
+    };
+
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [pathname]);
+
   const isDaylight =
-    pathname !== "/" || (pathname === "/" && activeRealmIndex === 1);
+    pathname === "/" ? activeRealmIndex === 1 || pastHero : !overDarkHero;
 
   return (
     <>
@@ -108,7 +150,11 @@ export default function Navbar() {
                 : "border-white/10 bg-[#050811]/75",
             ].join(" ")}
           >
-            {navLinks.slice(1).map((link) => (
+            {[
+              { name: "About", path: "/about" },
+              { name: "Services", path: "/services" },
+              { name: "Contact", path: "/contact" },
+            ].map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
