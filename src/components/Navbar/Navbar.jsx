@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router";
 import { useExperience } from "../../context/ExperienceContext";
 
@@ -13,6 +13,7 @@ const navLinks = [
 ];
 
 function LiderOfficialLogo({ isDaylight }) {
+  /* isDaylight here means "the logo sits on a light background" */
   return (
     <div className="flex items-center gap-2.5 sm:gap-3">
       <svg
@@ -47,14 +48,12 @@ function LiderOfficialLogo({ isDaylight }) {
         />
       </svg>
 
-      {/* max-md:text-white keeps the wording visible on the dark phone menu */}
       <div className="flex flex-col leading-none transition-colors duration-500">
         <div className="flex items-end gap-0.5">
           <span
             className={[
               "text-[20px] font-black tracking-[-0.02em] transition-colors duration-500 sm:text-[23px]",
               isDaylight ? "text-[#0d162b]" : "text-white",
-              "max-md:[.menu-open_&]:text-white",
             ].join(" ")}
           >
             LIDER
@@ -63,7 +62,6 @@ function LiderOfficialLogo({ isDaylight }) {
             className={[
               "mb-[2px] text-[7px] font-semibold transition-colors duration-500",
               isDaylight ? "text-[#334155]" : "text-white/60",
-              "max-md:[.menu-open_&]:text-white/70",
             ].join(" ")}
           >
             ®
@@ -73,7 +71,6 @@ function LiderOfficialLogo({ isDaylight }) {
           className={[
             "mt-0.5 text-[7px] font-medium tracking-[0.23em] transition-colors duration-500 sm:text-[7.5px]",
             isDaylight ? "text-[#334155]" : "text-white/75",
-            "max-md:[.menu-open_&]:text-white/80",
           ].join(" ")}
         >
           TECHNOLOGIES, LTD.
@@ -81,6 +78,34 @@ function LiderOfficialLogo({ isDaylight }) {
       </div>
     </div>
   );
+}
+
+/* ---------- Logo tone: read what is actually behind the logo ---------- */
+
+let colorProbe;
+function readColor(css) {
+  colorProbe = colorProbe || document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  colorProbe.canvas.width = colorProbe.canvas.height = 1;
+  colorProbe.clearRect(0, 0, 1, 1);
+  colorProbe.fillStyle = "#000";
+  colorProbe.fillStyle = css;
+  colorProbe.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = colorProbe.getImageData(0, 0, 1, 1).data;
+  return { r, g, b, a: a / 255 };
+}
+
+/* true = light background, false = dark, null = cannot tell */
+function toneBehind(el) {
+  const box = el.getBoundingClientRect();
+  const stack = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  for (const node of stack) {
+    if (node.closest("header, #mobile-menu")) continue;
+    if (["IMG", "VIDEO", "CANVAS"].includes(node.tagName)) return null;
+    const { r, g, b, a } = readColor(getComputedStyle(node).backgroundColor);
+    if (a < 0.5) continue;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55;
+  }
+  return null;
 }
 
 export default function Navbar() {
@@ -91,6 +116,36 @@ export default function Navbar() {
   // Dark (white text) applies only to the Home hero (dark 3D backdrop).
   const isDaylight =
     pathname !== "/" || (pathname === "/" && activeRealmIndex === 1);
+
+  // Logo colour follows the surface behind it, so it stays readable on every page
+  const logoRef = useRef(null);
+  const [logoOnLight, setLogoOnLight] = useState(null);
+
+  useEffect(() => {
+    const measure = () => {
+      let light = null;
+      if (isMenuOpen && window.innerWidth < 768) {
+        light = false; // dark phone menu
+      } else if (pathname === "/") {
+        // Home: the white section takes over the top of the screen as it scrolls up
+        const works = document.getElementById("water-works");
+        const covered = works && works.getBoundingClientRect().top < window.innerHeight * 0.1;
+        light = Boolean(covered) || activeRealmIndex === 1;
+      } else if (logoRef.current) {
+        light = toneBehind(logoRef.current);
+      }
+      setLogoOnLight(light);
+    };
+    measure();
+    const timer = setInterval(measure, 200);
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [pathname, activeRealmIndex, isMenuOpen]);
 
   // Lock page scroll and allow Escape while the phone menu is open
   useEffect(() => {
@@ -110,18 +165,17 @@ export default function Navbar() {
       <header
         className={[
           "pointer-events-none fixed inset-x-0 top-0 z-[80] px-4 pt-4 sm:px-8 sm:pt-7",
-          isMenuOpen ? "menu-open" : "",
         ].join(" ")}
       >
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
           {/* Left: Official Logo embedded directly on the page */}
-          <div className="pointer-events-auto">
+          <div ref={logoRef} className="pointer-events-auto">
             <Link
               to="/"
               onClick={() => setIsMenuOpen(false)}
               className="inline-flex items-center transition-opacity duration-300 hover:opacity-85"
             >
-              <LiderOfficialLogo isDaylight={isDaylight} />
+              <LiderOfficialLogo isDaylight={logoOnLight ?? isDaylight} />
             </Link>
           </div>
 
