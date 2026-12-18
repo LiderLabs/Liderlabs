@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, NavLink } from "react-router";
 import { useExperience } from "../../context/ExperienceContext";
 
-const navLinks = [
-  { name: "Home", path: "/", desc: "Interactive Experience" },
-  { name: "About", path: "/about", desc: "Philosophy & Engineering" },
-  { name: "Services", path: "/services", desc: "Enterprise Disciplines" },
-  { name: "Contact", path: "/contact", desc: "Start a Project" },
-];
+const MENU_FONT =
+  'font-[-apple-system,BlinkMacSystemFont,"SF_Pro_Display","SF_Pro_Text",Inter,"Helvetica_Neue",Arial,sans-serif] antialiased';
 
-const DARK_HERO_PATHS = ["/about"];
+const navLinks = [
+  { name: "Home", path: "/" },
+  { name: "About", path: "/about" },
+  { name: "Services", path: "/services" },
+  { name: "Contact", path: "/contact" },
+];
 
 function LiderOfficialLogo({ isDaylight }) {
   return (
@@ -46,12 +47,14 @@ function LiderOfficialLogo({ isDaylight }) {
         />
       </svg>
 
+      {/* max-md:text-white keeps the wording visible on the dark phone menu */}
       <div className="flex flex-col leading-none transition-colors duration-500">
         <div className="flex items-end gap-0.5">
           <span
             className={[
               "text-[20px] font-black tracking-[-0.02em] transition-colors duration-500 sm:text-[23px]",
               isDaylight ? "text-[#0d162b]" : "text-white",
+              "max-md:[.menu-open_&]:text-white",
             ].join(" ")}
           >
             LIDER
@@ -60,6 +63,7 @@ function LiderOfficialLogo({ isDaylight }) {
             className={[
               "mb-[2px] text-[7px] font-semibold transition-colors duration-500",
               isDaylight ? "text-[#334155]" : "text-white/60",
+              "max-md:[.menu-open_&]:text-white/70",
             ].join(" ")}
           >
             ®
@@ -69,6 +73,7 @@ function LiderOfficialLogo({ isDaylight }) {
           className={[
             "mt-0.5 text-[7px] font-medium tracking-[0.23em] transition-colors duration-500 sm:text-[7.5px]",
             isDaylight ? "text-[#334155]" : "text-white/75",
+            "max-md:[.menu-open_&]:text-white/80",
           ].join(" ")}
         >
           TECHNOLOGIES, LTD.
@@ -84,51 +89,30 @@ export default function Navbar() {
   // Daylight (dark text on light page) applies to every inner route,
   // plus Home after the hero fades into the white dome.
   // Dark (white text) applies only to the Home hero (dark 3D backdrop).
-  // Home turns light once you scroll onto the white sections.
-  // Pages listed in DARK_HERO_PATHS start with a dark hero, so the navbar stays
-  // white until you scroll past that hero.
-  const [pastHero, setPastHero] = useState(false);
-  const [overDarkHero, setOverDarkHero] = useState(false);
-
-  useEffect(() => {
-    const check = () => {
-      if (pathname === "/") {
-        const section = document.getElementById("water-works");
-        if (section) {
-          setPastHero(section.getBoundingClientRect().top <= window.innerHeight * 0.05);
-        }
-        setOverDarkHero(false);
-        return;
-      }
-
-      setPastHero(false);
-      if (DARK_HERO_PATHS.includes(pathname)) {
-        const hero = document.querySelector("main section");
-        setOverDarkHero(
-          hero
-            ? hero.getBoundingClientRect().bottom > 70
-            : window.scrollY < window.innerHeight * 0.6
-        );
-      } else {
-        setOverDarkHero(false);
-      }
-    };
-
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, [pathname]);
-
   const isDaylight =
-    pathname === "/" ? activeRealmIndex === 1 || pastHero : !overDarkHero;
+    pathname !== "/" || (pathname === "/" && activeRealmIndex === 1);
+
+  // Lock page scroll and allow Escape while the phone menu is open
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onKey = (e) => e.key === "Escape" && setIsMenuOpen(false);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isMenuOpen, setIsMenuOpen]);
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[80] px-4 pt-4 sm:px-8 sm:pt-7">
+      <header
+        className={[
+          "pointer-events-none fixed inset-x-0 top-0 z-[80] px-4 pt-4 sm:px-8 sm:pt-7",
+          isMenuOpen ? "menu-open" : "",
+        ].join(" ")}
+      >
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
           {/* Left: Official Logo embedded directly on the page */}
           <div className="pointer-events-auto">
@@ -150,11 +134,7 @@ export default function Navbar() {
                 : "border-white/10 bg-[#050811]/75",
             ].join(" ")}
           >
-            {[
-              { name: "About", path: "/about" },
-              { name: "Services", path: "/services" },
-              { name: "Contact", path: "/contact" },
-            ].map((link) => (
+            {navLinks.slice(1).map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
@@ -192,15 +172,23 @@ export default function Navbar() {
 
             <button
               type="button"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={[
-                "inline-flex h-10 items-center justify-center rounded-full border px-4 text-[12px] font-medium backdrop-blur-md transition-colors md:hidden",
-                isDaylight
+                "inline-flex size-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors md:hidden",
+                isMenuOpen
+                  ? "border-white/20 bg-white/10 text-white"
+                  : isDaylight
                   ? "border-[#e5e5ea] bg-white/85 text-[#1d1d1f] hover:border-[#d2d2d7]"
                   : "border-white/15 bg-[#050811]/75 text-white hover:border-white/30",
               ].join(" ")}
             >
-              {isMenuOpen ? "Close" : "Menu"}
+              <span className="sr-only">{isMenuOpen ? "Close menu" : "Open menu"}</span>
+              <span aria-hidden="true" className="relative block h-3 w-[18px]">
+                <span className={`absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-all duration-300 ${isMenuOpen ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-all duration-300 ${isMenuOpen ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"}`} />
+              </span>
             </button>
           </div>
         </div>
@@ -208,32 +196,50 @@ export default function Navbar() {
 
       {/* Mobile Fullscreen Navigation Overlay */}
       <div
+        id="mobile-menu"
         className={[
-          "fixed inset-0 z-[75] flex flex-col justify-between bg-[#050811]/95 px-6 pb-10 pt-28 backdrop-blur-2xl transition-all duration-500 sm:px-12 md:hidden",
+          MENU_FONT,
+          "fixed inset-0 z-[75] flex flex-col bg-[#161617]/[0.96] px-7 pb-8 pt-24 backdrop-blur-2xl backdrop-saturate-150 transition-opacity duration-300 sm:px-12 md:hidden",
           isMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         ].join(" ")}
       >
-        <div className="mx-auto grid w-full max-w-[600px] gap-1">
-          {navLinks.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={() => setIsMenuOpen(false)}
-              className="group flex items-baseline justify-between border-b border-white/10 py-5 transition-colors hover:border-[#1092bf]/60"
-            >
-              <span className="text-3xl font-semibold tracking-tight text-white transition-transform duration-300 group-hover:translate-x-2">
-                {item.name}
-              </span>
-              <span className="text-xs text-white/45 transition-colors group-hover:text-[#38bdf8]">
-                {item.desc}
-              </span>
-            </Link>
-          ))}
-        </div>
+        <nav aria-label="Main menu" className="mx-auto w-full max-w-[600px] flex-1 pt-8">
+          <ul>
+            {navLinks.map((item, i) => (
+              <li
+                key={item.path}
+                className={`transition-all duration-500 ease-out motion-reduce:transition-none ${isMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
+                style={{ transitionDelay: isMenuOpen ? `${100 + i * 60}ms` : "0ms" }}
+              >
+                <NavLink
+                  to={item.path}
+                  end={item.path === "/"}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={({ isActive }) =>
+                    [
+                      "block py-2.5 text-[1.75rem] font-semibold leading-tight tracking-[-0.015em] transition-colors",
+                      isActive ? "text-[#2997ff]" : "text-[#f5f5f7] active:text-[#2997ff]",
+                    ].join(" ")
+                  }
+                >
+                  {item.name}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <div className="mx-auto flex w-full max-w-[600px] flex-wrap items-center justify-between gap-4 text-xs text-white/50">
-          <span>hello@liderlabs.com · +233 55 288 7039</span>
-          <span>Lider Technologies Ltd</span>
+        <div className="mx-auto w-full max-w-[600px]">
+          <Link
+            to="/contact/sales"
+            onClick={() => setIsMenuOpen(false)}
+            className="flex h-12 w-full items-center justify-center rounded-full bg-[#1092bf] text-[17px] font-normal text-white active:bg-[#0f7fa6]"
+          >
+            Start a Project
+          </Link>
+          <p className="mt-5 text-center text-xs leading-5 text-[#86868b]">
+            hello@liderlabs.com · +233 55 288 7039
+          </p>
         </div>
       </div>
     </>
