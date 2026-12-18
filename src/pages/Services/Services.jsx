@@ -4,7 +4,6 @@ import {
   DIGITAL_SOLUTIONS,
   ENTERPRISE_SERVICES,
   METRICS,
-  PROCESS_STORY,
 } from "../../data/liderData";
 import solUiux from "../../assets/images/sol-uiux.jpg";
 import solConsultancy from "../../assets/images/sol-consultancy.jpg";
@@ -17,11 +16,17 @@ const ICONS = {
   automation: "M26 42a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M70 42a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M48 82a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M50 42H70 M44 54L54 72 M76 54L66 72",
   advisory: "M22 60a38 38 0 1 0 76 0a38 38 0 1 0-76 0 M60 22L68 56L96 60L68 64L60 98L52 64L24 60L52 56Z",
   networking: "M48 60a12 12 0 1 0 24 0a12 12 0 1 0-24 0 M24 30L51 51 M96 30L69 51 M24 90L51 69 M96 90L69 69 M20 28h8 M92 28h8 M20 92h8 M92 92h8",
-  ruler: "M18 88L92 16L106 30L32 102Z M30 76l8 8 M50 56l8 8 M70 36l8 8",
-  gauge: "M20 78A40 40 0 0 1 100 78 M60 78L82 46 M28 78h6 M86 78h6 M60 38v6",
+  eye: "M14 60C36 28 84 28 106 60C84 92 36 92 14 60Z M46 60a14 14 0 1 0 28 0a14 14 0 1 0-28 0 M55 60a5 5 0 1 0 10 0a5 5 0 1 0-10 0",
+  sprout: "M60 104V46 M60 60C40 58 30 44 34 28C50 30 62 42 60 60Z M60 48C80 46 90 32 86 16C70 18 58 30 60 48Z",
+  handshake: "M20 60L44 44L60 56L76 44L100 60 M44 60L58 72L72 58 M30 76C44 82 58 82 70 76",
 };
 
-const PROCESS_ICONS = ["advisory", "ruler", "gauge"];
+const PRINCIPLES = [
+  { icon: "eye", title: "Know the problem first", description: "We start by learning about your problem and the people who will use the system." },
+  { icon: "security", title: "Built to last", description: "We make it secure, fast and dependable from day one, not as an afterthought." },
+  { icon: "sprout", title: "Ready to grow", description: "Your system can grow with you, with more users, new tools and bigger operations." },
+  { icon: "handshake", title: "We keep our word", description: "We communicate clearly and stay responsible from the first conversation to delivery and support." },
+];
 
 function Sketch({ name, className }) {
   return (
@@ -162,18 +167,18 @@ export default function Services() {
         </div>
       </section>
 
-      {/* PROCESS — one continuous line */}
+      {/* HOW WE WORK — four principles on one line */}
       <section id="process" className="mx-auto max-w-[1240px] scroll-mt-28 px-4 py-20 sm:px-8">
         <h2 className={`${H2} text-center`}>How we work.</h2>
-        <div className="relative mt-16 grid gap-14 md:grid-cols-3 md:gap-8">
-          <span aria-hidden="true" className="absolute left-[16%] right-[16%] top-12 hidden h-[2px] bg-[#39ACE0] md:block" />
-          {PROCESS_STORY.map((step, i) => (
-            <div key={step.id} className="relative flex flex-col items-center text-center">
+        <div className="relative mt-16 grid gap-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <span aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-12 hidden h-[2px] bg-[#39ACE0] lg:block" />
+          {PRINCIPLES.map((item) => (
+            <div key={item.title} className="relative flex flex-col items-center text-center">
               <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#39ACE0] bg-white text-[#196482]">
-                <Sketch name={PROCESS_ICONS[i % PROCESS_ICONS.length]} className="h-14 w-14" />
+                <Sketch name={item.icon} className="h-14 w-14" />
               </div>
-              <h3 className="mt-6 text-[1.3rem] font-semibold tracking-[-0.02em]">{step.title}</h3>
-              <p className="mt-3 max-w-[340px] text-[14px] leading-relaxed text-[#5b6b75]">{step.description}</p>
+              <h3 className="mt-6 text-[1.3rem] font-semibold tracking-[-0.02em]">{item.title}</h3>
+              <p className="mt-3 max-w-[280px] text-[14px] leading-relaxed text-[#5b6b75]">{item.description}</p>
             </div>
           ))}
         </div>
@@ -183,9 +188,6 @@ export default function Services() {
       <section className="mx-auto max-w-[1240px] px-4 py-20 sm:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <h2 className={`${H2} max-w-[560px]`}>Complete digital solutions.</h2>
-          <p className="max-w-[420px] text-[15px] leading-7 text-[#5b6b75]">
-            From idea to impact, we design, build, and support digital products that drive real growth.
-          </p>
         </div>
         <div className="mt-12 flex flex-col gap-3 md:h-[560px] md:flex-row">
           {DIGITAL_SOLUTIONS.map((sol) => {
@@ -218,23 +220,23 @@ export default function Services() {
         </div>
       </section>
 
-      {/* PROOF — metrics */}
-      <section className="mx-auto max-w-[1240px] px-4 py-20 text-center sm:px-8">
-        <div className="flex flex-wrap items-baseline justify-center gap-x-14 gap-y-8">
+      {/* PROOF — metrics, one line across the full width */}
+      <section className="mx-auto max-w-[1240px] px-4 py-20 sm:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 text-center md:grid-cols-4">
           {METRICS.map((metric) => (
-            <p key={metric.label} className="flex items-baseline gap-3">
-              <span className="text-[clamp(3rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.05em] text-[#1092bf]">
+            <div key={metric.label}>
+              <p className="text-[clamp(2.75rem,6vw,4.75rem)] font-semibold leading-none tracking-[-0.05em] text-[#1092bf]">
                 {metric.value}
-              </span>
-              <span className="max-w-[130px] text-left text-[13px] font-medium leading-snug">{metric.label}</span>
-            </p>
+              </p>
+              <p className="mt-4 text-[13px] font-medium leading-snug sm:text-[14px]">{metric.label}</p>
+            </div>
           ))}
         </div>
       </section>
 
       {/* CTA */}
       <section className="mx-auto max-w-[1240px] px-4 pb-28 pt-12 sm:px-8">
-        <div className="flex flex-col items-center gap-10 border-t-2 border-[#113F54] pt-16 md:flex-row md:justify-between">
+        <div className="flex flex-col items-center gap-10 pt-16 md:flex-row md:justify-between">
           <div className="max-w-[640px] text-center md:text-left">
             <h2 className="text-[clamp(3rem,9vw,7rem)] font-semibold leading-[0.95] tracking-[-0.055em]">Work with us.</h2>
             <p className="mt-6 text-[15px] leading-relaxed text-[#5b6b75]">

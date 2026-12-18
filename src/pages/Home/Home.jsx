@@ -44,6 +44,12 @@ const SERVICE_SHORT_COPY = {
   networking: "Zero-trust networks, SD-WAN, and connectivity that stays up.",
 };
 
+const PROCESS_COPY = [
+  { title: "We listen first", description: "We learn how your business works, then plan the system around what you actually need." },
+  { title: "We build it properly", description: "We build your system step by step and test as we go, so it works from day one." },
+  { title: "We check before launch", description: "We test speed, reliability and security before release, then keep everything running well." },
+];
+
 const seeded = (seed, c, r) => {
   const x = Math.sin((seed + 1) * 127.1 + c * 311.7 + r * 74.7) * 43758.5453;
   return x - Math.floor(x);
@@ -172,10 +178,8 @@ function ServiceSlideCard({ service, surface, index }) {
         <Motif tones={surface.tones} />
       </div>
 
-      <span className="absolute bottom-5 right-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0B3448] transition-transform duration-300 group-hover:scale-110">
-        <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
-          <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <span className="absolute bottom-5 right-5 z-20 inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-[14px] font-medium text-[#0B3448] transition-transform duration-300 group-hover:scale-105">
+        Learn more
       </span>
     </Link>
   );
@@ -617,10 +621,7 @@ export default function Home() {
             style={{ opacity: 0, visibility: "hidden" }}
             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center will-change-transform"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#38bdf8]">
-              Lider Technologies
-            </p>
-            <h2 className="mt-4 max-w-[900px] text-[clamp(2rem,5.5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white">
+            <h2 className="max-w-[900px] text-[clamp(2rem,5.5vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white">
               We build the technology that{" "}
               <span className="text-[#1092bf]">African systems run on.</span>
             </h2>
@@ -690,29 +691,27 @@ export default function Home() {
               </h2>
             </div>
 
-            <div
-              ref={scrollerRef}
-              onScroll={syncScroller}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 pl-4 pr-4 scroll-pl-4 sm:gap-5 sm:pl-8 sm:pr-8 sm:scroll-pl-8 lg:gap-6 lg:pl-12 lg:pr-12 lg:scroll-pl-12 min-[1240px]:pl-[calc((100%-1240px)/2+3rem)] min-[1240px]:pr-[calc((100%-1240px)/2+3rem)] min-[1240px]:scroll-pl-[calc((100%-1240px)/2+3rem)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {servicesWithSurface.map(({ service, surface }, i) => (
-                <ServiceSlideCard key={service.id} service={service} surface={surface} index={i} />
-              ))}
-            </div>
-
-            <div className="mx-auto mt-8 flex max-w-[1240px] items-center justify-end px-4 sm:px-8 lg:px-12">
-              <div className="flex items-center gap-3">
-                <button type="button" onClick={() => scrollServices(-1)} disabled={!canPrev} aria-label="Previous service" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e8e8ed] text-[#1d1d1f] transition-colors hover:bg-[#d2d2d7] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-[#e8e8ed]">
-                  <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
-                    <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                <button type="button" onClick={() => scrollServices(1)} disabled={!canNext} aria-label="Next service" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e8e8ed] text-[#1d1d1f] transition-colors hover:bg-[#d2d2d7] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-[#e8e8ed]">
-                  <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4" aria-hidden="true">
-                    <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
+            <div className="relative">
+              <div
+                ref={scrollerRef}
+                onScroll={syncScroller}
+                className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 pl-4 pr-4 scroll-pl-4 sm:gap-5 sm:pl-8 sm:pr-8 sm:scroll-pl-8 lg:gap-6 lg:pl-12 lg:pr-12 lg:scroll-pl-12 min-[1240px]:pl-[calc((100%-1240px)/2+3rem)] min-[1240px]:pr-[calc((100%-1240px)/2+3rem)] min-[1240px]:scroll-pl-[calc((100%-1240px)/2+3rem)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {servicesWithSurface.map(({ service, surface }, i) => (
+                  <ServiceSlideCard key={service.id} service={service} surface={surface} index={i} />
+                ))}
               </div>
+
+              <button type="button" onClick={() => scrollServices(-1)} disabled={!canPrev} aria-label="Previous service" className="absolute left-2 top-1/2 z-30 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#1d1d1f] shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-all hover:scale-105 disabled:pointer-events-none disabled:opacity-0 sm:left-4 sm:h-16 sm:w-16">
+                <svg viewBox="0 0 16 16" fill="none" className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true">
+                  <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button type="button" onClick={() => scrollServices(1)} disabled={!canNext} aria-label="Next service" className="absolute right-2 top-1/2 z-30 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#1d1d1f] shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-all hover:scale-105 disabled:pointer-events-none disabled:opacity-0 sm:right-4 sm:h-16 sm:w-16">
+                <svg viewBox="0 0 16 16" fill="none" className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true">
+                  <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -740,10 +739,10 @@ export default function Home() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="max-w-[320px] text-[1.55rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[#1d1d1f]">
-                        {step.title}
+                        {PROCESS_COPY[idx]?.title || step.title}
                       </h3>
                       <p className="mt-4 max-w-[380px] text-[14px] leading-relaxed text-[#86868b]">
-                        {step.description}
+                        {PROCESS_COPY[idx]?.description || step.description}
                       </p>
                       <div className="mt-8 flex items-center justify-end border-t border-[#e5e5ea] pt-5">
                         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1092bf] shadow-sm transition-transform duration-300 group-hover:translate-x-1 group-hover:scale-105">
@@ -792,36 +791,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* 4. PARTNERS */}
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 lg:px-12 mt-32 pt-20 sm:mt-40 sm:pt-28">
-            <div className="pb-12">
-              <h2 className="max-w-[740px] text-[clamp(2rem,4.2vw,3.4rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f]">
-                Trusted by banks, institutions, and high-growth operators.
-              </h2>
-            </div>
-
-            <Link
-              data-scroll-card
-              to="/clients#partners"
-              className="group grid grid-cols-2 items-center gap-x-8 gap-y-10 py-4 sm:grid-cols-4 lg:grid-cols-7 will-change-transform"
-            >
-              {CLIENT_LOGOS.map((client) => (
-                <div
-                  key={client.name}
-                  className="flex h-14 items-center justify-center transition-transform duration-300 hover:scale-105"
-                >
-                  <img
-                    src={client.logo}
-                    alt={client.name}
-                    loading="lazy"
-                    className="max-h-9 w-auto object-contain"
-                  />
-                </div>
-              ))}
-            </Link>
-          </div>
-
-          {/* 5. CONTACT */}
+          {/* 4. CONTACT */}
           <div className="mx-auto max-w-[1240px] px-4 sm:px-8 lg:px-12 mt-32 pt-20 sm:mt-40 sm:pt-24">
             <div
               data-scroll-card
@@ -844,14 +814,8 @@ export default function Home() {
                     to="/contact/sales"
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-[13px] font-semibold text-[#0B3448] transition-transform duration-300 hover:scale-105"
                   >
-                    Contact Sales
+                    Book a Demo
                     <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    to="/contact#hub"
-                    className="inline-flex h-12 items-center justify-center rounded-full border border-white/30 px-6 text-[13px] font-medium text-white transition-colors hover:border-white"
-                  >
-                    Accra Hub &amp; FAQ
                   </Link>
                 </div>
               </div>
@@ -869,6 +833,35 @@ export default function Home() {
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* 5. PARTNERS */}
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 lg:px-12 mt-32 pt-20 sm:mt-40 sm:pt-28">
+            <div className="pb-12">
+              <h2 className="max-w-[740px] text-[clamp(2rem,4.2vw,3.4rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#1d1d1f]">
+                Trusted by banks, institutions, and high-growth operators.
+              </h2>
+            </div>
+
+            <Link
+              data-scroll-card
+              to="/clients#partners"
+              className="group grid grid-cols-2 items-center gap-x-8 gap-y-10 py-4 sm:grid-cols-4 lg:grid-cols-7 will-change-transform"
+            >
+              {CLIENT_LOGOS.map((client) => (
+                <div
+                  key={client.name}
+                  className="flex h-20 items-center justify-center transition-transform duration-300 hover:scale-105"
+                >
+                  <img
+                    src={client.logo}
+                    alt={client.name}
+                    loading="lazy"
+                    className="max-h-14 w-auto max-w-full object-contain"
+                  />
+                </div>
+              ))}
+            </Link>
           </div>
 
         </div>
