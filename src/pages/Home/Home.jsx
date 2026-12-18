@@ -659,9 +659,9 @@ export default function Home() {
                       to={`/clients#${project.id}`}
                       onClick={() => setActiveWorkIndex(originalIdx >= 0 ? originalIdx : idx)}
                       style={{ backgroundColor: roomBg }}
-                      className={["group relative block overflow-hidden aspect-[4/3]", isDark ? "text-white" : "text-[#1d1d1f]"].join(" ")}
+                      className={["group relative flex flex-col overflow-hidden md:block md:aspect-[4/3]", isDark ? "text-white" : "text-[#1d1d1f]"].join(" ")}
                     >
-                      <div className="relative z-10 flex w-full flex-col items-center px-6 pt-9 text-center sm:px-10 sm:pt-11">
+                      <div className="relative z-10 flex w-full flex-col items-center px-6 pb-7 pt-9 text-center sm:px-10 sm:pt-11 md:pb-0">
                         <h3 className="text-[2rem] sm:text-[2.5rem] lg:text-[2.9rem] font-semibold tracking-[-0.035em] leading-none">
                           {project.name}
                         </h3>
@@ -673,7 +673,7 @@ export default function Home() {
                         </span>
                       </div>
 
-                      <div className="absolute inset-x-0 bottom-0 top-[42%]">
+                      <div className="relative aspect-[16/10] w-full md:absolute md:inset-x-0 md:bottom-0 md:top-[42%] md:aspect-auto">
                         <ProductMedia project={project} preferVideo={true} className="h-full w-full object-cover" style={{ objectPosition: project.mediaPosition || "50% 50%" }} />
                       </div>
                     </Link>
